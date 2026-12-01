@@ -7,6 +7,8 @@ Prototipo de la materia Usabilidad y Accesibilidad (ULEAM), construido a partir 
 
 ## Cómo ejecutarlo
 
+Consulta [requisitos del profesor, pruebas y guía para la PC de la universidad](ESTADO-PROYECTO.md).
+
 ```bash
 npm install
 npm run dev          # frontend en http://localhost:4321

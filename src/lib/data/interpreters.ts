@@ -102,10 +102,13 @@ export function sendRequest(appointmentId: string, interpreterId: string, profes
 export function respondRequest(requestId: string, accept: boolean, reason = ''): { ok: true } | { ok: false; reason: string } {
   const req = requests.get(requestId);
   if (!req) return { ok: false, reason: 'La solicitud ya no existe.' };
-  const apt = appointments.get(req.appointmentId)!;
+  if (req.status !== 'PENDIENTE') return { ok: false, reason: 'Esta solicitud ya fue respondida.' };
+  const apt = appointments.get(req.appointmentId);
+  if (!apt || !['RESERVADA', 'CONFIRMADA'].includes(apt.status)) return { ok: false, reason: 'La cita ya no está disponible para asignar intérprete.' };
   if (accept) {
     const clash = conflictingSession(req.interpreterId, apt);
     if (clash) return { ok: false, reason: `Ya aceptaste otra sesión el ${clash.date} a las ${clash.time}.` };
+    if (!eligibleInterpreters(apt).some((i) => i.id === req.interpreterId)) return { ok: false, reason: 'Revisa tu acreditación y disponibilidad para esta cita.' };
   }
   requests.update(requestId, { status: accept ? 'ACEPTADA' : 'RECHAZADA', reason, respondedAt: new Date().toISOString() });
   notify(

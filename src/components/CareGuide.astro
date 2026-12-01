@@ -58,8 +58,10 @@
     else if (s?.role === 'interprete') tasks.push(['Revisar solicitudes', '/interprete'], ['Mi acreditación', '/interprete/acreditacion']);
     else tasks.push(['Crear mi cuenta', '/paciente/registro'], ['Entrar', '/login']);
     const box = document.getElementById('care-guide-tasks')!;
+    const focusedHref = box.contains(document.activeElement) ? (document.activeElement as HTMLAnchorElement).getAttribute('href') : null;
     box.replaceChildren();
     tasks.forEach(([label, href]) => { const a = document.createElement('a'); a.className = 'btn btn-secondary'; a.textContent = label; a.href = href; box.append(a); });
+    if (focusedHref) box.querySelector<HTMLElement>(`a[href="${CSS.escape(focusedHref)}"]`)?.focus();
   }
   renderTasks();
   onDataChange(renderTasks);

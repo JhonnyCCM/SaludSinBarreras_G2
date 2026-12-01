@@ -47,7 +47,19 @@ npm run agente:test
 
 GitHub Actions repite compilación, validación y pruebas al subir cambios. Las pruebas automáticas no sustituyen una evaluación con NVDA/TalkBack, cámara, micrófono e intérpretes reales.
 
-Resultado local del 1 de diciembre de 2026: análisis de 60 archivos sin errores ni advertencias; compilación de 24 páginas; 23 pruebas Rust aprobadas; 9 pruebas Playwright aprobadas con Microsoft Edge. Cubren registro completo, porcentaje inválido, edición y persistencia, menú combinable y teclado, inicio de sesión y cambio de rol, reserva con confirmación, firma de resumen, recorrido de 18 pantallas de roles y vista móvil de 390 px. Esto no acredita conformidad WCAG completa ni pruebas con dispositivos reales.
+Resultado local del 1 de diciembre de 2026: análisis de 61 archivos sin errores ni advertencias; compilación de 24 páginas; 23 pruebas Rust aprobadas; 21 pruebas Playwright aprobadas con Microsoft Edge. Esto no acredita conformidad WCAG completa ni pruebas con dispositivos reales.
+
+La ampliación cubre confirmar/reprogramar/cancelar citas, cancelar la confirmación con Esc, solicitar intérprete, aceptar/rechazar con motivo, retirar solicitudes de citas canceladas, emitir receta y generar recordatorios, registrar y persistir una toma, crear/retirar/reactivar permisos, descargar y leer la transcripción TXT, avisos y conservación del foco. Mantiene las pruebas previas de registro, ficha, apoyos, reserva, firma de resumen y pantallas por rol.
+
+Se ejecuta Axe con reglas WCAG A/AA hasta 2.2 en las 24 rutas de contenido y el menú abierto en cada rol, además de diálogos y errores de receta. El resultado final no detecta infracciones automáticas en esos estados. Se comprueba también el menú en móvil de 390 px con texto al 200 %, alto contraste y desplazamiento de tablas por teclado.
+
+Correcciones de esta ampliación:
+
+- Restaurar el foco tras reprogramar/cancelar, responder intérprete, marcar avisos, registrar tomas, cambiar permisos y actualizar los enlaces de la guía.
+- Limpiar errores al reabrir el rechazo de intérprete; bloquear respuestas repetidas, citas canceladas y aceptación sin disponibilidad/acreditación.
+- Impedir recetas sin medicamentos, días fraccionarios o primera hora inválida.
+- Ampliar áreas de selección de índices y enlaces de errores; permitir desplazar tablas por teclado y mantener columnas legibles.
+- Evitar desbordamiento del menú con texto al 200 % en móvil.
 
 Si ya tienes Microsoft Edge y quieres usarlo en las pruebas de Windows, puedes evitar la descarga de Chromium:
 

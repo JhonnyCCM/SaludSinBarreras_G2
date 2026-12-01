@@ -120,6 +120,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     }
 
     function render() {
+      const active = document.activeElement as HTMLElement | null;
+      const action = active?.closest<HTMLButtonElement>('#agenda [data-act]');
+      const focusedAction = action ? { act: action.dataset.act!, id: action.dataset.id! } : null;
       picker.value = day;
       const list = ofProfessionalOn(session!.userId, day);
       document.getElementById('agenda-title')!.textContent = day === isoDate(0) ? 'Agenda de hoy' : `Agenda del ${formatDate(day)}`;
@@ -133,6 +136,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         ? list.map((a) => appointmentCard(a, 'profesional', actionsFor(a))).join('')
         : '<p>No tienes citas este día.</p>';
       refreshInbox();
+      if (focusedAction) {
+        const replacement = document.querySelector<HTMLElement>(`#agenda [data-act="${CSS.escape(focusedAction.act)}"][data-id="${CSS.escape(focusedAction.id)}"]`);
+        (replacement ?? picker).focus();
+      }
     }
 
     // ---------- Ficha del paciente (RF-10) ----------
@@ -172,12 +179,18 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     rpDate.addEventListener('change', fillTimes);
     document.getElementById('rp-cancel')!.addEventListener('click', () => dlgRp.close());
     document.getElementById('reprogram-form')!.addEventListener('submit', (e) => {
-      if (!rpTime.value) {
-        e.preventDefault();
+      e.preventDefault();
+      const a = appointments.get(rpId);
+      if (!a || !rpDate.value || !availableSlots(a.professionalId, rpDate.value, a.type, a.id).includes(rpTime.value)) {
+        rpTime.setAttribute('aria-invalid', 'true');
         announce('Elige un día con horas libres.', 'assertive');
+        rpTime.focus();
         return;
       }
       rescheduleAppointment(rpId, rpDate.value, rpTime.value, acceptedInterpreterFor(rpId)?.id);
+      rpTime.removeAttribute('aria-invalid');
+      dlgRp.close();
+      picker.focus();
       announce(`Cita reprogramada para el ${formatDate(rpDate.value)} a las ${rpTime.value}. Se avisó al paciente.`);
     });
 

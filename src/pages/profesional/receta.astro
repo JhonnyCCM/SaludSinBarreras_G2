@@ -79,6 +79,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         rows = rows.filter((r) => r !== id);
         fs.remove();
         renumber();
+        document.getElementById('rx-add')!.focus();
         announce('Medicamento quitado.');
       });
     }
@@ -111,6 +112,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const fieldRules: FieldRule[] = [{ id: 'rx-apt', label: 'Consulta', check: (v) => (v ? null : 'No hay una consulta atendida.') }];
+      fieldRules.push({ id: 'rx-add', label: 'Medicamentos', check: () => rows.length ? null : 'Agrega al menos un medicamento antes de emitir la receta.' });
       const seen = new Map<string, number>();
       rows.forEach((id, i) => {
         const n = i + 1;
@@ -127,7 +129,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
             },
           },
           { id: `${id}-dose`, label: `Dosis ${n}`, check: (v) => (/\d/.test(v) ? null : 'Escribe la dosis con su cantidad. Ejemplo: 500 mg.') },
-          { id: `${id}-days`, label: `Días ${n}`, check: (v) => (Number(v) >= 1 && Number(v) <= 180 ? null : 'Escribe entre 1 y 180 días.') }
+          { id: `${id}-days`, label: `Días ${n}`, check: (v) => (Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 180 ? null : 'Escribe un número entero entre 1 y 180 días.') },
+          { id: `${id}-first`, label: `Primera toma ${n}`, check: (v) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? null : 'Elige una hora válida para la primera toma.') }
         );
       });
       if (!validateForm(form, fieldRules, document.getElementById('rx-errors'))) return;

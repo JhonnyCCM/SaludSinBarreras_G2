@@ -265,19 +265,23 @@ const toggles = {
     border-bottom: 1px solid var(--border-subtle);
   }
   .a11y-panel-title { font-size: 1.15rem; margin-bottom: 0.2rem; }
+  .a11y-panel { overflow-wrap: anywhere; }
+  .a11y-panel :global(button) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .a11y-panel :global(.check-card-body) { min-width: 0; }
   .a11y-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.85rem;
   }
   .a11y-fieldset {
+    min-width: 0;
     border: 2px solid var(--border-subtle);
     border-radius: var(--radius);
     padding: 0.85rem;
     background: var(--bg);
     margin: 0;
   }
-  .a11y-fieldset legend { font-weight: 800; padding-inline: 0.45rem; }
+  .a11y-fieldset legend { font-weight: 800; padding-inline: 0.45rem; max-width: 100%; }
   .shortcut-edit-list { list-style: none; padding: 0; margin: 0 0 0.75rem; display: grid; gap: 0.6rem; }
   .shortcut-edit-list li { display: grid; gap: 0.25rem; }
   .shortcut-input { width: 3.2rem; text-align: center; text-transform: uppercase; font-weight: 700; }

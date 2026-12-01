@@ -114,6 +114,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     }
 
     function render() {
+      const focusedGrant = (document.activeElement as HTMLInputElement | null)?.dataset.grant;
       const mine = transcripts.all().filter((t) => appointments.get(t.id)?.patientId === session!.userId);
       document.getElementById('tr-list')!.innerHTML =
         mine
@@ -150,6 +151,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           .slice(0, 10)
           .map((l) => `<li><strong>${esc(l.actor)}</strong>: ${esc(l.action)}<br><span class="form-hint">${esc(formatDateTime(l.at))}</span></li>`)
           .join('') || '<li class="form-hint">Sin accesos registrados.</li>';
+      if (focusedGrant) document.querySelector<HTMLElement>(`[data-grant="${CSS.escape(focusedGrant)}"]`)?.focus();
     }
 
     const form = document.getElementById('grant-form') as HTMLFormElement;

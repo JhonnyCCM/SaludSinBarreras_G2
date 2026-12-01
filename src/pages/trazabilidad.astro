@@ -63,7 +63,7 @@ const F4: Array<[string, string, string]> = [
   <section class="card mb-3">
     <h1>Trazabilidad F1–F4</h1>
     <p>Dónde se implementa cada requisito de los formatos del Grupo 5.</p>
-    <ul>
+    <ul class="trace-index">
       <li><a href="#rf">Requisitos funcionales (F1 y F2)</a></li>
       <li><a href="#f3">Menú de accesibilidad (F3)</a></li>
       <li><a href="#f4">Criterios de formularios (F4)</a></li>
@@ -72,7 +72,7 @@ const F4: Array<[string, string, string]> = [
 
   <section class="card mb-3" id="rf" aria-labelledby="t-rf">
     <h2 id="t-rf">Requisitos funcionales (F2)</h2>
-    <div class="table-scroll">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de requisitos funcionales">
       <table class="data-table">
         <caption class="sr-only">Requisitos funcionales y pantalla donde se implementan</caption>
         <thead><tr><th scope="col">Código</th><th scope="col">Usuario</th><th scope="col">Tarea</th><th scope="col">Qué hace</th><th scope="col">Pantalla</th></tr></thead>
@@ -88,7 +88,7 @@ const F4: Array<[string, string, string]> = [
   <section class="card mb-3" id="f3" aria-labelledby="t-f3">
     <h2 id="t-f3">Menú de accesibilidad (F3)</h2>
     <p class="form-hint">Todas están en ♿ Menú de accesibilidad (<kbd>Alt+Shift+A</kbd>).</p>
-    <div class="table-scroll">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de opciones de accesibilidad">
       <table class="data-table">
         <caption class="sr-only">Opciones del menú y criterio WCAG</caption>
         <thead><tr><th scope="col">Categoría</th><th scope="col">Opción</th><th scope="col">WCAG 2.2</th></tr></thead>
@@ -99,7 +99,7 @@ const F4: Array<[string, string, string]> = [
 
   <section class="card" id="f4" aria-labelledby="t-f4">
     <h2 id="t-f4">Criterios de formularios (F4)</h2>
-    <div class="table-scroll">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de criterios de formularios">
       <table class="data-table">
         <caption class="sr-only">Criterios WCAG aplicados a los formularios</caption>
         <thead><tr><th scope="col">Principio</th><th scope="col">Criterios</th><th scope="col">Cómo se aplica</th></tr></thead>
@@ -110,5 +110,6 @@ const F4: Array<[string, string, string]> = [
 </BaseLayout>
 
 <style>
+  .trace-index a { display: inline-flex; align-items: center; min-height: 44px; padding-block: .5rem; }
   .table-scroll { overflow-x: auto; }
 </style>

@@ -54,6 +54,7 @@ export function appointmentCard(a: Appointment, viewer: Role, actions = ''): str
 export function mountInbox(container: HTMLElement, role: Role, userId: string): () => void {
   let seen = new Set(inboxOf(role, userId).map((n) => n.id));
   const render = () => {
+    const restoreFocus = container.contains(document.activeElement);
     const list = inboxOf(role, userId);
     const fresh = list.filter((n) => !seen.has(n.id));
     fresh.forEach((n) => triggerVisualAlert(n.message));
@@ -71,6 +72,10 @@ export function mountInbox(container: HTMLElement, role: Role, userId: string): 
       markAllRead(role, userId);
       announce('Avisos marcados como leídos.');
     });
+    if (restoreFocus) {
+      const target = container.querySelector<HTMLElement>('[data-mark-read]') ?? container.querySelector<HTMLElement>('h2');
+      if (target) { if (target.tagName === 'H2') target.tabIndex = -1; target.focus(); }
+    }
   };
   render();
   return render;

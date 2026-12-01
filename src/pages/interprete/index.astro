@@ -11,11 +11,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
   <div class="dashboard-grid">
     <section class="card" aria-labelledby="t-pend">
-      <h2 id="t-pend">📨 Pendientes de respuesta</h2>
+      <h2 id="t-pend" tabindex="-1">📨 Pendientes de respuesta</h2>
       <div id="pending" class="apt-list" aria-live="polite"></div>
     </section>
     <section class="card" aria-labelledby="t-acc">
-      <h2 id="t-acc">✅ Sesiones aceptadas</h2>
+      <h2 id="t-acc" tabindex="-1">✅ Sesiones aceptadas</h2>
       <div id="accepted" class="apt-list"></div>
     </section>
     <section class="card" id="prep" aria-labelledby="t-prep" tabindex="-1">
@@ -91,7 +91,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     function render() {
       const mine = requestsOf(session!.userId);
       const today = isoDate(0);
-      const pending = mine.filter((r) => r.status === 'PENDIENTE');
+      const pending = mine.filter((r) => r.status === 'PENDIENTE' && ['RESERVADA', 'CONFIRMADA'].includes(appointments.get(r.appointmentId)?.status ?? ''));
       const accepted = mine.filter((r) => r.status === 'ACEPTADA' && (appointments.get(r.appointmentId)?.date ?? '') >= today && appointments.get(r.appointmentId)?.status !== 'CANCELADA');
       document.getElementById('pending')!.innerHTML =
         pending
@@ -128,7 +128,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       const prep = t.closest<HTMLButtonElement>('[data-prep]');
       if (accept) {
         const res = respondRequest(accept.dataset.accept!, true);
-        if (res.ok) announce('Solicitud aceptada. El profesional y el paciente verán tu confirmación.');
+        if (res.ok) {
+          document.getElementById('t-acc')!.focus();
+          announce('Solicitud aceptada. El profesional y el paciente verán tu confirmación.');
+        }
         else {
           announce(res.reason, 'assertive');
           const slot = accept.closest('[data-req]')!;
@@ -138,6 +141,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       if (reject) {
         rejecting = reject.dataset.reject!;
         (document.getElementById('reject-reason') as HTMLSelectElement).value = '';
+        document.getElementById('reject-reason')!.removeAttribute('aria-invalid');
+        document.getElementById('reject-error')!.textContent = '';
+        document.getElementById('reject-error')!.classList.remove('visible');
         dlg.showModal();
       }
       if (prep) prepare(prep.dataset.prep!);
@@ -145,6 +151,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
     document.getElementById('reject-cancel')!.addEventListener('click', () => dlg.close());
     document.getElementById('reject-form')!.addEventListener('submit', (e) => {
+      e.preventDefault();
       const sel = document.getElementById('reject-reason') as HTMLSelectElement;
       const err = document.getElementById('reject-error')!;
       if (!sel.value) {
@@ -157,6 +164,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         return;
       }
       respondRequest(rejecting, false, sel.value);
+      dlg.close();
+      document.getElementById('t-pend')!.focus();
       announce('Solicitud rechazada. Volvió al profesional.');
     });
 

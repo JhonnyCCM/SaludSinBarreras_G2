@@ -680,6 +680,8 @@ kbd {
   vertical-align: top;
 }
 .data-table thead th { background: var(--surface-alt); }
+.table-scroll { max-width: 100%; min-width: 0; }
+.table-scroll .data-table { min-width: 38rem; overflow-wrap: normal; }
 
 /* Resumen de errores (F4 · 3.3.1) */
 .error-summary {
@@ -692,7 +694,7 @@ kbd {
 }
 .error-summary[hidden] { display: none; }
 .error-summary-title { font-size: 1.1rem; color: var(--danger-text); margin-bottom: 0.25rem; }
-.error-summary a { color: var(--danger-text); font-weight: 700; }
+.error-summary a { color: var(--danger-text); font-weight: 700; display: inline-flex; align-items: center; min-height: 44px; padding-block: .5rem; }
 .error-summary ul { margin: 0.4rem 0 0 1.2rem; padding: 0; }
 
 /* Diálogo de revisión (F4 · 3.3.4) */

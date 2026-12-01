@@ -13,7 +13,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   <div class="dashboard-grid">
     <section class="card" aria-labelledby="t-today"><h2 id="t-today">Hoy</h2><ul class="reminder-list" id="r-today"></ul></section>
     <section class="card" aria-labelledby="t-next"><h2 id="t-next">Próximos días</h2><ul class="reminder-list" id="r-next"></ul></section>
-    <section class="card" aria-labelledby="t-past"><h2 id="t-past">Historial</h2><p id="r-stats" class="form-hint"></p><ul class="reminder-list" id="r-past"></ul></section>
+    <section class="card" aria-labelledby="t-past"><h2 id="t-past">Historial</h2><p id="r-stats" class="form-hint" tabindex="-1"></p><ul class="reminder-list" id="r-past"></ul></section>
   </div>
 </BaseLayout>
 
@@ -55,6 +55,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
     const alerted = new Set<string>();
     function render() {
+      const focusedDose = (document.activeElement as HTMLElement | null)?.dataset.dose;
       const today = isoDate(0);
       const all = remindersOf(session!.userId);
       const now = Date.now();
@@ -72,9 +73,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       document.querySelectorAll<HTMLButtonElement>('[data-dose]').forEach((b) =>
         b.addEventListener('click', () => {
           registerDose(b.dataset.dose!);
+          document.getElementById('r-stats')!.focus();
           announce('Toma registrada.');
         })
       );
+      if (focusedDose) (document.querySelector<HTMLElement>(`[data-dose="${CSS.escape(focusedDose)}"]`) ?? document.getElementById('r-stats'))?.focus();
       // Avisar las tomas que vencen ahora (ventana de 1 minuto)
       all.filter((r) => r.status === 'PENDIENTE' && Math.abs(new Date(r.dueAt).getTime() - now) < 60_000 && !alerted.has(r.id)).forEach((r) => {
         alerted.add(r.id);

@@ -24,12 +24,15 @@ Otros comandos: `npm run build`, `npm run preview`, `npm run check` (tipos con `
 
 Contraseña de todas: `salud2026`. También hay botones de un clic en `/login` y en el inicio.
 
+El acceso principal de la demostración es **elegir un perfil → entrar al panel con sus apoyos**. Las tarjetas muestran la discapacidad y los apoyos guardados antes de entrar. El formulario de usuario/contraseña y el registro quedan disponibles para quienes los necesiten. Elegir un perfil inicia la sesión y aplica sus ajustes en una sola acción; ya no hay un botón separado de «Aplicar sus apoyos».
+
 | Rol | Usuario | Persona |
 |---|---|---|
 | Profesional (rol principal) | `MSP-130982` | Dra. Valeria Viteri, Medicina Familiar |
 | Paciente | `1314567890` | María Fernanda López, discapacidad auditiva |
 | Paciente | `1308745123` | Carlos Alberto Mendoza, discapacidad visual |
 | Paciente | `1309988776` | Rosa Elena Zambrano, discapacidad motriz y cognitiva |
+| Paciente | `1311122233` | Andrés Javier Vera, discapacidad del habla / comunicación no verbal |
 | Intérprete | `CONADIS-LSEC-0418` | Lic. Gabriela Intriago |
 
 Los datos viven en el navegador (localStorage) y se sincronizan entre pestañas: abre al paciente en una pestaña y a la

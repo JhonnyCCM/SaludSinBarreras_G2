@@ -33,6 +33,19 @@ export const ROLE_HOME: Record<Role, string> = {
   interprete: '/interprete',
 };
 
+/** Continúa una tarea del mismo rol; evita reenviar al paciente al login de otro rol. */
+export function sessionDestination(role: Role, next: string | null): string {
+  const home = ROLE_HOME[role];
+  if (!next?.startsWith('/') || next.startsWith('//')) return home;
+  try {
+    const url = new URL(next, 'https://salud.invalid');
+    if (url.origin === 'https://salud.invalid' && (url.pathname === home || url.pathname.startsWith(home + '/'))) {
+      return url.pathname + url.search + url.hash;
+    }
+  } catch { /* Dirección inválida: abre el panel. */ }
+  return home;
+}
+
 export interface Account {
   role: Role;
   userId: string;

@@ -113,6 +113,16 @@ function buildSeedPatients(): RegisteredPatient[] {
     },
   ];
 
+  rawSeeds.push({
+    id: 'pac-004', fullName: 'Andrés Javier Vera', cedula: '1311122233', age: 29,
+    phone: '0992233445', supportContact: 'No registrado', connectivity: 'media',
+    disabilities: ['habla'], disabilityDetails: 'Prefiere comunicarse por escrito y pedir el turno con un botón.',
+    disabilityProfile: [{ category: 'habla', specific: 'Comunicación no verbal', percentage: null }],
+    assistiveTech: ['Preguntas por texto', 'Botón para pedir la palabra'],
+    preferences: { subtitles: true, lsecInterpreter: false, ttsAudio: false, easyReadPictograms: false,
+      highContrast: false, fontScale: 1, remindersVisual: true, remindersVibration: true, remindersAudio: false },
+    consentAccepted: true, createdAt: '2026-12-01T15:00:00.000Z',
+  });
   return rawSeeds.map((seed) => ({
     ...seed,
     supports: supportsFor(seed.disabilities),
@@ -153,7 +163,15 @@ function safeWrite<T>(key: string, value: T): void {
 }
 
 export function getPatients(): RegisteredPatient[] {
-  return safeRead<RegisteredPatient[]>(PATIENTS_KEY, buildSeedPatients);
+  const list = safeRead<RegisteredPatient[]>(PATIENTS_KEY, buildSeedPatients);
+  // Añade el perfil nuevo sin restablecer fichas ni citas existentes.
+  if (!list.some((p) => p.id === 'pac-004' || p.cedula === '1311122233')) {
+    const added = buildSeedPatients().find((p) => p.id === 'pac-004')!;
+    const updated = [...list, added];
+    safeWrite(PATIENTS_KEY, updated);
+    return updated;
+  }
+  return list;
 }
 
 export function getPatient(id: string): RegisteredPatient | undefined {

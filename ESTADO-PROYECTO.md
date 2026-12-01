@@ -47,7 +47,15 @@ npm run agente:test
 
 GitHub Actions repite compilación, validación y pruebas al subir cambios. Las pruebas automáticas no sustituyen una evaluación con NVDA/TalkBack, cámara, micrófono e intérpretes reales.
 
-Resultado local del 1 de diciembre de 2026: análisis de 61 archivos sin errores ni advertencias; compilación de 24 páginas; 23 pruebas Rust aprobadas; 21 pruebas Playwright aprobadas con Microsoft Edge. Esto no acredita conformidad WCAG completa ni pruebas con dispositivos reales.
+Resultado local del 1 de diciembre de 2026: análisis de 63 archivos sin errores ni advertencias; compilación de 24 páginas; 23 pruebas Rust aprobadas en la validación del agente; 35 pruebas Playwright aprobadas con Microsoft Edge. Esto no acredita conformidad WCAG completa ni pruebas con dispositivos reales.
+
+## Acceso preparado en un paso
+
+La pantalla inicial y el login muestran tarjetas con los pacientes existentes y sus apoyos. Pulsar «Entrar como…» inicia la sesión y abre el panel personalizado sin pedir nuevamente rol, discapacidad, contraseña ni registro. El formulario tradicional sigue disponible. Se eliminó el paso independiente de «Aplicar sus apoyos», que modificaba la apariencia sin iniciar sesión.
+
+María cubre la categoría auditiva; Carlos, la visual; Rosa, motriz y cognitiva; y Andrés, del habla. El perfil nuevo se incorpora a navegadores con datos antiguos sin restablecer fichas ni citas y sin inventar porcentajes. Los apoyos elegidos en una ficha existente se siguen utilizando al entrar.
+
+Las 14 pruebas añadidas comprueban acceso desde inicio/login para los cuatro pacientes, aplicación de ajustes, teclado y móvil, migración sin pérdida ni duplicados, acceso de profesional/intérprete y continuación de tareas del mismo rol sin redirecciones externas ni vueltas innecesarias al login.
 
 La ampliación cubre confirmar/reprogramar/cancelar citas, cancelar la confirmación con Esc, solicitar intérprete, aceptar/rechazar con motivo, retirar solicitudes de citas canceladas, emitir receta y generar recordatorios, registrar y persistir una toma, crear/retirar/reactivar permisos, descargar y leer la transcripción TXT, avisos y conservación del foco. Mantiene las pruebas previas de registro, ficha, apoyos, reserva, firma de resumen y pantallas por rol.
 

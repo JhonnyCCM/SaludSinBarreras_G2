@@ -1,0 +1,52 @@
+<section class="card mb-3 demo-access" aria-labelledby="quick-access-title">
+  <h2 id="quick-access-title">Elige un perfil y entra en un paso</h2>
+  <p>Estas cuentas de demostración ya están creadas. Al entrar se cargan sus apoyos automáticamente: no necesitas escribir usuario, contraseña ni completar el registro.</p>
+  <div id="quick-access-accounts" class="grid-auto"></div>
+  <p id="quick-access-error" role="alert" hidden></p>
+</section>
+<style>
+  .demo-access :global(article) { min-width: 0; padding: 1rem; border: 2px solid var(--border-subtle); border-radius: var(--radius); background: var(--bg); }
+  .demo-access :global(h3) { margin-top: 0; }
+  .demo-access :global(button) { width: 100%; }
+</style>
+<script>
+  import { demoAccounts, ROLE_LABELS, startSession, sessionDestination } from '../lib/session';
+  import { getPatient, DISABILITY_LABELS } from '../lib/store';
+  import { SUPPORTS } from '../lib/supports';
+  const container = document.getElementById('quick-access-accounts')!;
+  // Primero los pacientes: la condición y sus apoyos se explican antes de elegir.
+  const accounts = demoAccounts();
+  const ordered = [...accounts.filter((a) => a.role === 'paciente'), ...accounts.filter((a) => a.role !== 'paciente')];
+  ordered.forEach((account) => {
+    const card = document.createElement('article');
+    const title = document.createElement('h3');
+    title.textContent = account.name;
+    const detail = document.createElement('p');
+    const patient = account.role === 'paciente' ? getPatient(account.userId) : undefined;
+    detail.textContent = patient ? patient.disabilities.map((d) => DISABILITY_LABELS[d]).join(' · ') : `${ROLE_LABELS[account.role]} · ${account.detail}`;
+    card.append(title, detail);
+    if (patient) {
+      const supports = document.createElement('p');
+      supports.className = 'form-hint';
+      supports.textContent = `Apoyos preparados: ${patient.supports.map((k) => SUPPORTS[k].label).join(', ')}.`;
+      card.append(supports);
+    }
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-primary';
+    button.dataset.quickAccount = account.userId;
+    button.textContent = `Entrar como ${account.name}`;
+    button.addEventListener('click', () => {
+      try {
+        startSession(account);
+        location.href = sessionDestination(account.role, new URLSearchParams(location.search).get('next'));
+      } catch {
+        const error = document.getElementById('quick-access-error')!;
+        error.hidden = false;
+        error.textContent = 'No pudimos abrir la cuenta. Revisa que el navegador permita guardar datos e intenta otra vez.';
+      }
+    });
+    card.append(button);
+    container.append(card);
+  });
+</script>

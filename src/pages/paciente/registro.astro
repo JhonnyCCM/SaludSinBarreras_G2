@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getDisabilityIconSvg } from '../../lib/pictograms';
 import { DISABILITY_SUPPORTS, SUPPORTS } from '../../lib/supports';
 import type { DisabilityCategory } from '../../lib/ai-harness/types';
+import { SPECIFIC_DISABILITIES } from '../../lib/disability-profile';
 
 const disabilities: Array<{ value: DisabilityCategory; title: string; desc: string }> = [
   { value: 'visual', title: 'Visual', desc: 'Ceguera o baja visión.' },
@@ -111,6 +112,18 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
             </label>
             <fieldset class="support-group" id={`sup-${d.value}`} hidden>
               <legend>Apoyos que se activan para discapacidad {d.title.toLowerCase()}</legend>
+              <div class="form-group">
+                <label for={`specific-${d.value}`}>Discapacidad específica</label>
+                <select class="form-control" id={`specific-${d.value}`}>
+                  <option value="">Prefiero no especificar</option>
+                  {SPECIFIC_DISABILITIES[d.value].map((label) => <option>{label}</option>)}
+                </select>
+              </div>
+              <div class="form-group">
+                <label for={`percentage-${d.value}`}>Porcentaje de discapacidad (opcional)</label>
+                <input class="form-control" type="number" min="0" max="100" step="any" id={`percentage-${d.value}`} aria-describedby={`percentage-hint-${d.value}`} />
+                <p class="form-hint" id={`percentage-hint-${d.value}`}>Si lo conoces, escribe el porcentaje registrado. No determina tus apoyos.</p>
+              </div>
               {DISABILITY_SUPPORTS[d.value].map((k) => (
                 <label class="support-option">
                   <input type="checkbox" id={`sup-${d.value}-${k}`} data-support={k} checked />
@@ -211,6 +224,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
   import { esc, isChecked, rules, validateForm, valueOf, type FieldRule } from '../../lib/forms';
   import { ROLE_LABELS, getSession, startSession } from '../../lib/session';
   import { DISABILITY_LABELS, addPatient, getPatients } from '../../lib/store';
+  import { describeDisability, percentageError } from '../../lib/disability-profile';
   import { SUPPORTS, a11yPatchFromSupports, preferencesFromSupports, type SupportKey } from '../../lib/supports';
 
   const existingSession = getSession();
@@ -242,6 +256,11 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
 
   const selectedDisabilities = () =>
     Array.from(form.querySelectorAll<HTMLInputElement>('input[name="disabilities"]:checked')).map((i) => i.value as DisabilityCategory);
+
+  const disabilityProfile = () => selectedDisabilities().map((category) => ({
+    category, specific: valueOf(`specific-${category}`),
+    percentage: valueOf(`percentage-${category}`) === '' ? null : Number(valueOf(`percentage-${category}`)),
+  }));
 
   /** Apoyos marcados en los grupos visibles (un apoyo compartido cuenta una vez). */
   function selectedSupports(): SupportKey[] {
@@ -302,6 +321,10 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
     ],
     2: [
       { id: 'dis-visual', label: 'Tipo de discapacidad', check: () => (selectedDisabilities().length ? null : 'Marca al menos un tipo de discapacidad para activar tus apoyos.') },
+      ...(['visual', 'auditiva', 'motriz', 'cognitiva', 'habla'] as DisabilityCategory[]).map((d) => ({
+        id: `percentage-${d}`, label: `Porcentaje ${d}`,
+        check: (v: string) => selectedDisabilities().includes(d) ? percentageError(v) : null,
+      })),
     ],
     3: [],
     4: [{ id: 'reg-consent', label: 'Consentimiento', check: rules.checked('Marca la casilla para aceptar el uso de tus datos.') }],
@@ -314,6 +337,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
       ['Cédula (usuario)', normalizeDigits(valueOf('reg-cedula'))],
       ['Celular', normalizeEcuadorPhone(valueOf('reg-phone'))],
       ['Discapacidad', selectedDisabilities().map((d) => DISABILITY_LABELS[d]).join(', ')],
+      ['Ficha específica', disabilityProfile().map(describeDisability).join('; ')],
       ['Apoyos activados', sup.map((k) => SUPPORTS[k].label).join(', ') || 'Ninguno'],
       ['Recordatorios', ['rem-visual', 'rem-vibration', 'rem-audio', 'rem-sms'].filter(isChecked).map((id) => ({ 'rem-visual': 'pantalla', 'rem-vibration': 'vibración', 'rem-audio': 'sonido', 'rem-sms': 'mensaje de texto' })[id]).join(', ') || 'Ninguno'],
     ];
@@ -386,6 +410,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
         connectivity: valueOf('reg-connectivity') as ConnectivityLevel,
         disabilities,
         disabilityDetails: valueOf('reg-details') || 'Sin detalles adicionales.',
+        disabilityProfile: disabilityProfile(),
         assistiveTech: supports.map((k) => SUPPORTS[k].label),
         preferences,
         supports,
@@ -409,6 +434,10 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
       done.querySelector<HTMLElement>('.alert-box')!.tabIndex = -1;
       done.querySelector<HTMLElement>('.alert-box')!.focus();
       triggerVisualAlert(`Cuenta creada para ${fullName}.`);
+    } catch {
+      summary.hidden = false;
+      summary.textContent = 'No se pudo crear tu cuenta. Tus datos siguen en el formulario. Revisa el almacenamiento del navegador e intenta de nuevo.';
+      summary.focus();
     } finally {
       submit.disabled = false;
       submit.textContent = '✅ Crear mi cuenta';

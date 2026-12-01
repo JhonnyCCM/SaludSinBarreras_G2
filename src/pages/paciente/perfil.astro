@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { DISABILITY_LABELS } from '../../lib/store';
+import { SPECIFIC_DISABILITIES } from '../../lib/disability-profile';
+import { DISABILITY_SUPPORTS, SUPPORTS } from '../../lib/supports';
+import type { DisabilityCategory } from '../../lib/ai-harness/types';
+const categories = Object.keys(DISABILITY_LABELS) as DisabilityCategory[];
+---
+<BaseLayout title="Mi ficha de accesibilidad" section="paciente">
+  <section class="card">
+    <h1>Mi ficha de accesibilidad</h1>
+    <p>Actualiza tu discapacidad y elige los apoyos que te sirven. El porcentaje es opcional y nunca limita el acceso.</p>
+    <div id="profile-errors" class="error-summary" tabindex="-1" hidden></div>
+    <form id="profile-form" novalidate>
+      {categories.map((d) => <fieldset class="mb-2">
+        <legend><label><input type="checkbox" name="category" value={d} id={`profile-${d}`} aria-controls={`detail-${d}`} /> {DISABILITY_LABELS[d]}</label></legend>
+        <div id={`detail-${d}`} hidden>
+          <label for={`specific-${d}`}>Discapacidad específica</label>
+          <select class="form-control" id={`specific-${d}`}><option value="">Prefiero no especificar</option>{SPECIFIC_DISABILITIES[d].map((s) => <option>{s}</option>)}</select>
+          <label for={`percentage-${d}`}>Porcentaje (opcional)</label>
+          <input class="form-control" id={`percentage-${d}`} type="number" min="0" max="100" step="any" />
+          <p class="form-hint">Déjalo vacío si no lo conoces.</p>
+          {DISABILITY_SUPPORTS[d].map((k) => <label class="support-option"><input type="checkbox" data-profile-support={k} data-category={d} /><span>{SUPPORTS[k].label}</span></label>)}
+        </div>
+      </fieldset>)}
+      <label for="profile-details">Cómo prefieres comunicarte y recibir atención</label>
+      <textarea class="form-control" id="profile-details" rows="3"></textarea>
+      <button class="btn btn-primary mt-2" type="submit">Guardar ficha y aplicar mis apoyos</button>
+      <p id="profile-status" role="status"></p>
+    </form>
+  </section>
+</BaseLayout>
+<style>
+  fieldset { border: 2px solid var(--border-subtle); border-radius: var(--radius); padding: 1rem; min-width: 0; }
+  legend { font-weight: 700; }
+  .support-option { display: flex; gap: .65rem; align-items: flex-start; min-height: 44px; padding: .5rem; margin-block: .25rem; border-radius: var(--radius); background: var(--bg); }
+  .support-option input { flex-shrink: 0; }
+  label { display: block; margin-top: .5rem; }
+</style>
+<script>
+  import { requireRole } from '../../lib/session';
+  import { getPatient, updatePatientProfile } from '../../lib/store';
+  import { percentageError } from '../../lib/disability-profile';
+  import { a11yPatchFromSupports, preferencesFromSupports, DISABILITY_SUPPORTS, type SupportKey } from '../../lib/supports';
+  import { applyAccessibilityState, loadAccessibilityState } from '../../lib/accessibility';
+  import { validateForm, valueOf } from '../../lib/forms';
+  import type { DisabilityCategory } from '../../lib/ai-harness/types';
+  const session = requireRole('paciente');
+  const patient = session && getPatient(session.userId);
+  if (patient) {
+    const form = document.getElementById('profile-form') as HTMLFormElement;
+    const categories = [...form.querySelectorAll<HTMLInputElement>('[name="category"]')];
+    const selected = () => categories.filter((c) => c.checked).map((c) => c.value as DisabilityCategory);
+    const sync = () => categories.forEach((c) => { document.getElementById(`detail-${c.value}`)!.hidden = !c.checked; });
+    categories.forEach((c) => {
+      c.checked = patient.disabilities.includes(c.value as DisabilityCategory);
+      const saved = patient.disabilityProfile?.find((p) => p.category === c.value);
+      (document.getElementById(`specific-${c.value}`) as HTMLSelectElement).value = saved?.specific ?? '';
+      (document.getElementById(`percentage-${c.value}`) as HTMLInputElement).value = saved?.percentage == null ? '' : String(saved.percentage);
+      c.addEventListener('change', () => {
+        if (c.checked) form.querySelectorAll<HTMLInputElement>(`[data-category="${c.value}"]`).forEach((s) => s.checked = true);
+        sync();
+      });
+    });
+    form.querySelectorAll<HTMLInputElement>('[data-profile-support]').forEach((c) => c.checked = patient.supports.includes(c.dataset.profileSupport as SupportKey));
+    (document.getElementById('profile-details') as HTMLTextAreaElement).value = patient.disabilityDetails;
+    sync();
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('profile-status')!.textContent = '';
+      if (!validateForm(form, [
+        { id: 'profile-visual', label: 'Discapacidad', check: () => selected().length ? null : 'Selecciona al menos una categoría.' },
+        ...selected().map((d) => ({ id: `percentage-${d}`, label: `Porcentaje ${d}`, check: percentageError })),
+      ], document.getElementById('profile-errors')!)) return;
+      const supports = [...new Set(selected().flatMap((d) => DISABILITY_SUPPORTS[d].filter((k) =>
+        (form.querySelector(`[data-category="${d}"][data-profile-support="${k}"]`) as HTMLInputElement).checked)))];
+      try {
+        updatePatientProfile(patient.id, {
+          disabilities: selected(), disabilityDetails: valueOf('profile-details'), supports,
+          disabilityProfile: selected().map((category) => ({ category, specific: valueOf(`specific-${category}`), percentage: valueOf(`percentage-${category}`) === '' ? null : Number(valueOf(`percentage-${category}`)) })),
+          preferences: preferencesFromSupports(supports, { visual: patient.preferences.remindersVisual, vibration: patient.preferences.remindersVibration, audio: patient.preferences.remindersAudio }),
+        });
+        applyAccessibilityState({ ...loadAccessibilityState(), ...a11yPatchFromSupports(supports) });
+        document.getElementById('profile-status')!.textContent = 'Ficha guardada. Tus apoyos y tareas ya están actualizados.';
+      } catch { document.getElementById('profile-status')!.textContent = 'No se pudo guardar. Intenta de nuevo.'; }
+    });
+  }
+</script>

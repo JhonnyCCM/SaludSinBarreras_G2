@@ -92,6 +92,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   import { requireRole } from '../../lib/session';
   import { DISABILITY_LABELS, getPatient } from '../../lib/store';
   import { SUPPORTS } from '../../lib/supports';
+  import { describeDisability } from '../../lib/disability-profile';
   import { appointmentCard, mountInbox } from '../../lib/ui';
 
   const session = requireRole('profesional');
@@ -147,6 +148,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         <p><strong>Motivo:</strong> ${esc(a.reason)}</p>
         <p><strong>Discapacidad:</strong> ${esc(p.disabilities.map((d) => DISABILITY_LABELS[d]).join(', '))}</p>
         <p><strong>Cómo comunicarse:</strong> ${esc(p.disabilityDetails)}</p>
+        <p><strong>Ficha específica:</strong> ${esc(p.disabilityProfile?.map(describeDisability).join('; ') || 'No informado; confirmar con el paciente.')}</p>
         <strong>Apoyos activos en la consulta:</strong>
         <ul class="ficha-list">${p.supports.map((k) => `<li>${esc(SUPPORTS[k].label)}</li>`).join('')}</ul>
         <div class="alert-box mt-2"><strong>Lista de verificación (asistente IA):</strong>

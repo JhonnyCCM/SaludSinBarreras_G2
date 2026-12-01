@@ -1,0 +1,68 @@
+<section id="care-guide" class="card mb-3" aria-labelledby="care-guide-title">
+  <div class="flex-wrap">
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--primary)"/><circle cx="32" cy="25" r="13" fill="var(--surface)"/><path d="M12 54c2-21 38-21 40 0" fill="var(--surface)"/><circle cx="27" cy="24" r="2"/><circle cx="37" cy="24" r="2"/><path d="M26 30q6 6 12 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    <div><h2 id="care-guide-title">Alba, tu guía de atención</h2><p id="care-guide-intro">Te acompaño paso a paso. Elige una tarea o consulta la ayuda de esta pantalla.</p></div>
+  </div>
+  <details id="care-guide-help">
+    <summary class="touch-target">Ver pasos de esta pantalla</summary>
+    <ol id="care-guide-steps"></ol>
+    <button type="button" id="care-guide-read" class="btn btn-secondary">Escuchar los pasos</button>
+    <button type="button" id="care-guide-stop" class="btn btn-secondary">Detener voz</button>
+    <p id="care-guide-status" role="status"></p>
+  </details>
+  <div id="care-guide-tasks" class="flex-wrap mt-2"></div>
+  <p class="form-hint">Guía automática de tareas. Los borradores clínicos de IA requieren revisión del profesional.</p>
+</section>
+<script>
+  import { getSession } from '../lib/session';
+  import { getPatient, DISABILITY_LABELS } from '../lib/store';
+  import { ofPatient, isActive } from '../lib/data/appointments';
+  import { isoDate, onDataChange } from '../lib/data/db';
+  import { speakLongText, stopSpeaking } from '../lib/accessibility';
+  const path = location.pathname.replace(/\/$/, '') || '/';
+  const guides: Record<string, string[]> = {
+    '/paciente/registro': ['Completa tus datos y pulsa Siguiente.', 'Marca tus discapacidades. Puedes indicar la condición específica y el porcentaje si lo conoces.', 'Elige apoyos y avisos; revisa los datos antes de crear tu cuenta.'],
+    '/paciente/perfil': ['Marca tus categorías y actualiza su información.', 'Elige los apoyos que te ayudan. No necesitas informar un porcentaje.', 'Pulsa Guardar ficha para aplicar los cambios.'],
+    '/paciente/reservar': ['Elige un profesional y el tipo de consulta.', 'Escoge una fecha y una hora disponible.', 'Escribe el motivo, revisa y confirma tu reserva.'],
+    '/paciente/preguntas': ['Elige la cita.', 'Escribe tu pregunta o usa voz o video si tu navegador lo permite.', 'Guarda tus preguntas para revisarlas con el profesional.'],
+    '/paciente/sala': ['Comprueba tu cámara, micrófono y conexión.', 'Activa tus subtítulos, transcripción o intérprete.', 'Pide la palabra para intervenir.'],
+    '/paciente/indicaciones': ['Selecciona tu consulta.', 'Lee o escucha las indicaciones firmadas.', 'Revisa tus medicamentos y el próximo control.'],
+    '/paciente/recordatorios': ['Revisa los medicamentos de hoy.', 'Marca una toma solamente cuando la hayas realizado.', 'Consulta tus indicaciones si tienes dudas.'],
+    '/profesional': ['Revisa las citas del día.', 'Abre la ficha para conocer los apoyos del paciente.', 'Confirma la cita y solicita intérprete cuando corresponda.'],
+    '/interprete': ['Revisa tus solicitudes.', 'Consulta el contexto mínimo y acepta si estás disponible.', 'Prepara el glosario y entra a la sesión.'],
+  };
+  const steps = guides[path] ?? ['Revisa la información de esta pantalla.', 'Completa la tarea usando los controles con etiqueta.', 'Usa Ayuda o el menú de accesibilidad si necesitas apoyo.'];
+  const list = document.getElementById('care-guide-steps')!;
+  steps.forEach((text) => { const li = document.createElement('li'); li.textContent = text; list.append(li); });
+  document.getElementById('care-guide-read')!.addEventListener('click', () => {
+    document.getElementById('care-guide-status')!.textContent = 'speechSynthesis' in window ? 'Leyendo los pasos. Puedes detener la voz.' : 'Tu navegador no ofrece voz. Los pasos están disponibles en texto.';
+    if ('speechSynthesis' in window) speakLongText(steps.join('. '));
+  });
+  document.getElementById('care-guide-stop')!.addEventListener('click', () => { stopSpeaking(); document.getElementById('care-guide-status')!.textContent = 'Voz detenida.'; });
+  function renderTasks() {
+    const s = getSession();
+    const p = s?.role === 'paciente' ? getPatient(s.userId) : undefined;
+    const tasks: Array<[string, string]> = [];
+    if (p) {
+      document.getElementById('care-guide-intro')!.textContent = `Apoyos para ${p.disabilities.map((d) => DISABILITY_LABELS[d]).join(', ')}. Tú decides cuáles usar.`;
+      const next = ofPatient(p.id).find((a) => isActive(a) && a.date >= isoDate(0));
+      if (next) {
+        const query = `?cita=${encodeURIComponent(next.id)}`;
+        tasks.push(['1. Preparar mis preguntas', '/paciente/preguntas' + query]);
+        if (next.status === 'CONFIRMADA' && next.date === isoDate(0)) tasks.push(['2. Entrar a mi consulta', '/paciente/sala' + query]);
+      } else tasks.push(['1. Reservar mi cita', '/paciente/reservar']);
+      tasks.push(['Mis indicaciones', '/paciente/indicaciones'], ['Mis medicamentos', '/paciente/recordatorios'], ['Actualizar mis apoyos', '/paciente/perfil']);
+      if (p.disabilities.includes('habla') || p.disabilities.includes('auditiva')) tasks.push(['Comunicarme por texto o señas', '/paciente/preguntas']);
+      if (p.disabilities.includes('cognitiva')) (document.getElementById('care-guide-help') as HTMLDetailsElement).open = true;
+    } else if (s?.role === 'profesional') tasks.push(['Revisar agenda y fichas', '/profesional'], ['Firmar indicaciones', '/profesional/resumen']);
+    else if (s?.role === 'interprete') tasks.push(['Revisar solicitudes', '/interprete'], ['Mi acreditación', '/interprete/acreditacion']);
+    else tasks.push(['Crear mi cuenta', '/paciente/registro'], ['Entrar', '/login']);
+    const box = document.getElementById('care-guide-tasks')!;
+    box.replaceChildren();
+    tasks.forEach(([label, href]) => { const a = document.createElement('a'); a.className = 'btn btn-secondary'; a.textContent = label; a.href = href; box.append(a); });
+  }
+  renderTasks();
+  onDataChange(renderTasks);
+  window.addEventListener('ssb:profile-changed', renderTasks);
+  window.addEventListener('ssb:session-changed', renderTasks);
+</script>

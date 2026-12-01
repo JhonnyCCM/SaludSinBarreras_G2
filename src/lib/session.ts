@@ -5,7 +5,9 @@
 import { interpreters } from './data/interpreters';
 import type { Role } from './data/notifications';
 import { professionals } from './data/professionals';
-import { getPatients } from './store';
+import { getPatients, getPatient } from './store';
+import { applyAccessibilityState, DEFAULT_A11Y_STATE } from './accessibility';
+import { a11yPatchFromSupports } from './supports';
 
 export type { Role };
 
@@ -72,6 +74,10 @@ export function authenticate(role: Role, username: string, password: string): Ac
 export function startSession(account: Pick<Account, 'role' | 'userId' | 'name'>): Session {
   const session: Session = { role: account.role, userId: account.userId, name: account.name, startedAt: new Date().toISOString() };
   window.localStorage.setItem(KEY, JSON.stringify(session));
+  if (account.role === 'paciente') {
+    const patient = getPatient(account.userId);
+    if (patient) applyAccessibilityState({ ...DEFAULT_A11Y_STATE, ...a11yPatchFromSupports(patient.supports) });
+  } else applyAccessibilityState({ ...DEFAULT_A11Y_STATE });
   window.dispatchEvent(new CustomEvent('ssb:session-changed', { detail: session }));
   return session;
 }

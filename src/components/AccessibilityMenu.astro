@@ -2,6 +2,7 @@
 // Menú de accesibilidad (F3): 15 opciones que el usuario activa, agrupadas por categoría.
 // El criterio WCAG 2.2 va al final de cada opción, igual que en el documento F3.
 import { SHORTCUT_DEFS, shortcutLabel } from '../lib/shortcuts';
+import AccessibilityProfiles from './AccessibilityProfiles.astro';
 
 const toggles = {
   visual: [
@@ -77,6 +78,7 @@ const toggles = {
       </div>
 
       <div class="a11y-grid">
+        <AccessibilityProfiles />
         <fieldset class="a11y-fieldset">
           <legend>👁️ Visual</legend>
 

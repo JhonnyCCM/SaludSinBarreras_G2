@@ -1,6 +1,7 @@
 ---
 import AccessibilityMenu from '../components/AccessibilityMenu.astro';
 import SessionTimeout from '../components/SessionTimeout.astro';
+import CareGuide from '../components/CareGuide.astro';
 import '../styles/global.css';
 
 type Section = 'publico' | 'paciente' | 'profesional' | 'interprete';
@@ -25,6 +26,7 @@ const NAV: Record<Section, Array<{ href: string; label: string }>> = {
   ],
   paciente: [
     { href: '/paciente', label: '🏠 Mi panel' },
+    { href: '/paciente/perfil', label: '♿ Mi ficha' },
     { href: '/paciente/reservar', label: '📅 Reservar cita' },
     { href: '/paciente/preguntas', label: '❓ Mis preguntas' },
     { href: '/paciente/sala', label: '🎥 Videoconsulta' },
@@ -136,6 +138,7 @@ const isCurrent = (href: string) => pathname === href;
           <button type="button" class="btn btn-secondary" id="stale-data-btn">Actualizar datos de ejemplo</button>
         </div>
         <slot />
+        <CareGuide />
       </div>
     </main>
 

@@ -6,6 +6,9 @@ dist/
 
 # dependencies
 node_modules/
+backend/agente-ia/target/
+playwright-report/
+test-results/
 
 # logs
 npm-debug.log*

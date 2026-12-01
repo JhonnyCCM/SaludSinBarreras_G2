@@ -1,0 +1,27 @@
+---
+import { DISABILITY_LABELS } from '../lib/store';
+---
+<section aria-labelledby="profile-menu-title" class="mb-2">
+  <h3 id="profile-menu-title">Apoyos por discapacidad</h3>
+  <p class="form-hint">Elige una categoría para añadir sus apoyos. Conservaremos tus otros ajustes. Puedes combinar categorías y cambiar cada opción debajo.</p>
+  <div class="flex-wrap">
+    {Object.entries(DISABILITY_LABELS).map(([key, label]) => <button class="btn btn-secondary" type="button" data-support-profile={key}>{label}</button>)}
+  </div>
+  <p class="form-hint">Del habla: prepara preguntas por texto o video y usa «Pedir la palabra» en la consulta.</p>
+  <p id="support-profile-status" role="status"></p>
+</section>
+<script>
+  import { DISABILITY_SUPPORTS, SUPPORTS, a11yPatchFromSupports } from '../lib/supports';
+  import { applyAccessibilityState, loadAccessibilityState, DEFAULT_A11Y_STATE } from '../lib/accessibility';
+  import type { DisabilityCategory } from '../lib/ai-harness/types';
+  document.querySelectorAll<HTMLButtonElement>('[data-support-profile]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const supports = DISABILITY_SUPPORTS[button.dataset.supportProfile as DisabilityCategory];
+      const patch = a11yPatchFromSupports(supports);
+      // Añadir únicamente opciones activas; no desactivar ajustes de otra categoría.
+      const active = Object.fromEntries(Object.entries(patch).filter(([key, value]) => value !== DEFAULT_A11Y_STATE[key as keyof typeof DEFAULT_A11Y_STATE]));
+      applyAccessibilityState({ ...loadAccessibilityState(), ...active });
+      document.getElementById('support-profile-status')!.textContent = `Apoyos añadidos: ${supports.map((k) => SUPPORTS[k].label).join(', ')}.`;
+    });
+  });
+</script>

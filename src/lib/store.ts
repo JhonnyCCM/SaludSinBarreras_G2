@@ -1,5 +1,6 @@
 import { runDeterministicFallback } from './ai-harness/providers';
 import { supportsFor, type SupportKey } from './supports';
+import type { DisabilityDetail } from './disability-profile';
 import type {
   AnalyzeAccessibilityNeedsOutput,
   CommunicationPreferences,
@@ -17,6 +18,7 @@ export interface RegisteredPatient {
   connectivity: ConnectivityLevel;
   disabilities: DisabilityCategory[];
   disabilityDetails: string;
+  disabilityProfile?: DisabilityDetail[];
   assistiveTech: string[];
   preferences: CommunicationPreferences;
   /** Apoyos habilitados según su discapacidad (RF-01, tabla del F4) */
@@ -146,7 +148,7 @@ function safeWrite<T>(key: string, value: T): void {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Ignorar error de almacenamiento
+    throw new Error('No se pudo guardar en este navegador. Revisa el espacio o los permisos de almacenamiento.');
   }
 }
 
@@ -165,6 +167,22 @@ export function addPatient(patient: RegisteredPatient): RegisteredPatient[] {
   const updated = [patient, ...list];
   safeWrite(PATIENTS_KEY, updated);
   return updated;
+}
+
+/** Conserva los registros previos; no se inventan porcentajes al migrar. */
+export function updatePatientProfile(id: string, patch: Pick<RegisteredPatient, 'disabilities' | 'disabilityDetails' | 'disabilityProfile' | 'supports' | 'preferences'>): void {
+  const patients = getPatients();
+  if (!patients.some((p) => p.id === id)) throw new Error('Paciente no encontrado.');
+  safeWrite(PATIENTS_KEY, patients.map((p) => p.id === id ? {
+    ...p, ...patch,
+    assistiveTech: patch.supports,
+    aiAccessibilityBrief: runDeterministicFallback('ANALYZE_ACCESSIBILITY_NEEDS', {
+      patientName: p.fullName, age: p.age, disabilities: patch.disabilities,
+      disabilityDetails: patch.disabilityDetails, assistiveTech: patch.supports,
+      communicationPreferences: patch.preferences, connectivity: p.connectivity,
+    }),
+  } : p));
+  window.dispatchEvent(new CustomEvent('ssb:profile-changed'));
 }
 
 export function resetPatientsSeed(): RegisteredPatient[] {

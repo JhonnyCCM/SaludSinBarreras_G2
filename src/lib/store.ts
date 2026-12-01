@@ -24,6 +24,7 @@ export interface RegisteredPatient {
   /** Apoyos habilitados según su discapacidad (RF-01, tabla del F4) */
   supports: SupportKey[];
   email?: string;
+  password?: string;
   consentAccepted: boolean;
   createdAt: string;
   aiAccessibilityBrief: AnalyzeAccessibilityNeedsOutput;

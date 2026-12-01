@@ -80,7 +80,16 @@ export function getSession(): Session | null {
 export function authenticate(role: Role, username: string, password: string): Account | { error: string; field: 'username' | 'password' } {
   const account = demoAccounts().find((a) => a.role === role && a.username.toLowerCase() === username.trim().toLowerCase());
   if (!account) return { error: `No encontramos un ${ROLE_LABELS[role].toLowerCase()} con ese usuario. Revisa el dato o elige una cuenta de prueba.`, field: 'username' };
-  if (password !== DEMO_PASSWORD) return { error: 'La contraseña no coincide. En la demo es salud2026; puedes pegarla o usar tu gestor de contraseñas.', field: 'password' };
+  const customPassword = role === 'paciente' ? getPatient(account.userId)?.password : undefined;
+  const expectedPassword = customPassword || DEMO_PASSWORD;
+  if (password !== expectedPassword) {
+    return {
+      error: customPassword
+        ? 'La contraseña no coincide con la que creaste al registrarte. Puedes mostrarla o pegarla.'
+        : 'La contraseña no coincide. En la demo es salud2026; puedes pegarla o usar tu gestor de contraseñas.',
+      field: 'password',
+    };
+  }
   return account;
 }
 

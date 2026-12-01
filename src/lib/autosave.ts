@@ -14,6 +14,7 @@ function fields(form: HTMLFormElement): Field[] {
     (el): el is Field =>
       (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) &&
       Boolean(el.id) &&
+      !el.hasAttribute('data-no-autosave') &&
       !(el instanceof HTMLInputElement && ['password', 'file', 'submit', 'button'].includes(el.type))
   );
 }

@@ -11,10 +11,13 @@ import DemoAccess from '../components/DemoAccess.astro';
         Consultas médicas por video para personas con discapacidad visual, auditiva, motriz, cognitiva o del habla,
         con subtítulos, intérprete de Lengua de Señas Ecuatoriana, lectura en voz alta y lectura fácil.
       </p>
-      <div class="flex-wrap">
+      <div class="flex-wrap" id="hero-guest-actions">
         <a href="#quick-access-title" class="btn btn-primary">Entrar con un perfil preparado</a>
         <a href="/login#login-form" class="btn btn-secondary">Usar mi usuario y contraseña</a>
         <a href="/paciente/registro" class="btn btn-secondary">Crear una cuenta nueva</a>
+      </div>
+      <div class="flex-wrap" id="hero-session-actions" hidden>
+        <a id="hero-panel-link" href="/paciente" class="btn btn-primary">Ir a mi panel</a>
       </div>
     </div>
     <p id="agent-status" class="agent-status" role="status">Comprobando el agente de IA…</p>
@@ -57,6 +60,24 @@ import DemoAccess from '../components/DemoAccess.astro';
 
 <script>
   import { agentBaseUrl } from '../lib/ai-harness/providers';
+  import { ROLE_HOME, ROLE_LABELS, getSession } from '../lib/session';
+
+  const heroGuest = document.getElementById('hero-guest-actions') as HTMLElement | null;
+  const heroSession = document.getElementById('hero-session-actions') as HTMLElement | null;
+  const heroPanelLink = document.getElementById('hero-panel-link') as HTMLAnchorElement | null;
+
+  function syncHeroSession() {
+    const s = getSession();
+    const signedIn = Boolean(s);
+    if (heroGuest) heroGuest.hidden = signedIn;
+    if (heroSession) heroSession.hidden = !signedIn;
+    if (s && heroPanelLink) {
+      heroPanelLink.href = ROLE_HOME[s.role];
+      heroPanelLink.textContent = `Ir a mi panel (${ROLE_LABELS[s.role]})`;
+    }
+  }
+  syncHeroSession();
+  window.addEventListener('ssb:session-changed', syncHeroSession);
 
   const status = document.getElementById('agent-status')!;
   fetch(`${agentBaseUrl()}/salud`, { signal: AbortSignal.timeout(1500) })

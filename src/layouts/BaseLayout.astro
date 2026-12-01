@@ -18,11 +18,11 @@ const {
   section = 'publico',
 } = Astro.props;
 
-const NAV: Record<Section, Array<{ href: string; label: string }>> = {
+const NAV: Record<Section, Array<{ href: string; label: string; guestOnly?: boolean }>> = {
   publico: [
     { href: '/', label: '🏠 Inicio' },
-    { href: '/login', label: '🔑 Iniciar sesión' },
-    { href: '/paciente/registro', label: '📝 Registrarme como paciente' },
+    { href: '/login', label: '🔑 Iniciar sesión', guestOnly: true },
+    { href: '/paciente/registro', label: '📝 Registrarme como paciente', guestOnly: true },
   ],
   paciente: [
     { href: '/paciente', label: '🏠 Mi panel' },
@@ -123,10 +123,18 @@ const isCurrent = (href: string) => pathname === href;
 
         <nav class="main-nav" aria-label={SECTION_LABEL[section]}>
           {NAV[section].map((item) => (
-            <a href={item.href} class="nav-link" aria-current={isCurrent(item.href) ? 'page' : undefined}>
+            <a
+              href={item.href}
+              class="nav-link"
+              data-guest-only={item.guestOnly ? 'true' : undefined}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+            >
               {item.label}
             </a>
           ))}
+          {section === 'publico' && (
+            <a id="nav-role-home" href="/paciente" class="nav-link" hidden>🏠 Mi panel</a>
+          )}
         </nav>
       </div>
     </header>
@@ -182,12 +190,30 @@ const isCurrent = (href: string) => pathname === href;
       const chip = document.getElementById('session-chip') as HTMLElement;
       const loginLink = document.getElementById('login-link') as HTMLElement;
       const logoutBtn = document.getElementById('logout-btn') as HTMLButtonElement;
+      const guestLinks = Array.from(document.querySelectorAll<HTMLElement>('[data-guest-only="true"]'));
+      const navRoleHome = document.getElementById('nav-role-home') as HTMLAnchorElement | null;
+      const ROLE_NAV_LABELS: Record<'paciente' | 'profesional' | 'interprete', string> = {
+        paciente: '🏠 Mi panel',
+        profesional: '📋 Agenda del día',
+        interprete: '📨 Solicitudes',
+      };
 
       function render() {
         const s = getSession();
-        chip.hidden = !s;
-        logoutBtn.hidden = !s;
-        loginLink.hidden = Boolean(s);
+        const signedIn = Boolean(s);
+        chip.hidden = !signedIn;
+        logoutBtn.hidden = !signedIn;
+        loginLink.hidden = signedIn;
+        guestLinks.forEach((el) => {
+          el.hidden = signedIn;
+        });
+        if (navRoleHome) {
+          navRoleHome.hidden = !signedIn;
+          if (s) {
+            navRoleHome.href = ROLE_HOME[s.role];
+            navRoleHome.textContent = ROLE_NAV_LABELS[s.role];
+          }
+        }
         if (s) {
           chip.innerHTML = '';
           const a = document.createElement('a');

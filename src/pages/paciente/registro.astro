@@ -48,7 +48,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
   <div class="easy-read-only easy-read-box" aria-label="Guía sencilla del registro">
     <strong>📖 Qué vas a hacer en esta pantalla:</strong>
     <ol>
-      <li>Escribe tu nombre, cédula, fecha de nacimiento y celular.</li>
+      <li>Escribe tu nombre, cédula, fecha de nacimiento, celular y crea tu contraseña.</li>
       <li>Marca tu discapacidad para activar tus apoyos automáticos.</li>
       <li>Elige cómo quieres recibir avisos de citas y medicinas.</li>
       <li>Revisa todo y pulsa <em>Crear mi cuenta</em>.</li>
@@ -93,6 +93,40 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
             <option value="baja">Débil (se corta a veces)</option>
             <option value="alta">Muy buena (fibra)</option>
           </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Crea una contraseña *</label>
+          <div class="flex-wrap">
+            <input
+              class="form-control"
+              style="flex: 1; min-width: 11rem;"
+              id="reg-password"
+              type="password"
+              autocomplete="new-password"
+              data-no-autosave
+              aria-describedby="reg-password-hint"
+            />
+            <button
+              type="button"
+              class="btn btn-secondary"
+              id="toggle-reg-pass"
+              aria-pressed="false"
+              aria-controls="reg-password reg-password-confirm"
+            >👁️ Mostrar</button>
+          </div>
+          <span class="form-hint" id="reg-password-hint">Mínimo 6 caracteres. La usarás junto a tu cédula para iniciar sesión. Puedes pegarla.</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password-confirm">Repite tu contraseña *</label>
+          <input
+            class="form-control"
+            id="reg-password-confirm"
+            type="password"
+            autocomplete="new-password"
+            data-no-autosave
+            aria-describedby="reg-password-confirm-hint"
+          />
+          <span class="form-hint" id="reg-password-confirm-hint">Escríbela igual para confirmar que no hubo errores.</span>
         </div>
       </div>
     </fieldset>
@@ -254,6 +288,17 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
   const submit = document.getElementById('btn-submit') as HTMLButtonElement;
   let step = 1;
 
+  const toggleRegPass = document.getElementById('toggle-reg-pass') as HTMLButtonElement;
+  toggleRegPass.addEventListener('click', () => {
+    const passInput = document.getElementById('reg-password') as HTMLInputElement;
+    const confirmInput = document.getElementById('reg-password-confirm') as HTMLInputElement;
+    const show = passInput.type === 'password';
+    passInput.type = show ? 'text' : 'password';
+    confirmInput.type = show ? 'text' : 'password';
+    toggleRegPass.setAttribute('aria-pressed', String(show));
+    toggleRegPass.textContent = show ? '🙈 Ocultar' : '👁️ Mostrar';
+  });
+
   const selectedDisabilities = () =>
     Array.from(form.querySelectorAll<HTMLInputElement>('input[name="disabilities"]:checked')).map((i) => i.value as DisabilityCategory);
 
@@ -318,6 +363,25 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
         label: 'Celular',
         check: (v) => (/^0\d{9}$/.test(normalizeEcuadorPhone(v)) ? null : 'Escribe 10 números empezando por 0 (puedes usar espacios o +593). Ejemplo: 0991234567'),
       },
+      {
+        id: 'reg-password',
+        label: 'Contraseña',
+        check: () => {
+          const raw = (document.getElementById('reg-password') as HTMLInputElement).value;
+          if (!raw) return 'Crea una contraseña para poder iniciar sesión después.';
+          return raw.length >= 6 ? null : 'Usa al menos 6 caracteres en tu contraseña.';
+        },
+      },
+      {
+        id: 'reg-password-confirm',
+        label: 'Repite tu contraseña',
+        check: () => {
+          const pass = (document.getElementById('reg-password') as HTMLInputElement).value;
+          const confirm = (document.getElementById('reg-password-confirm') as HTMLInputElement).value;
+          if (!confirm) return 'Repite tu contraseña para confirmarla.';
+          return confirm === pass ? null : 'Las contraseñas no coinciden. Pulsa «Mostrar» para revisarlas.';
+        },
+      },
     ],
     2: [
       { id: 'dis-visual', label: 'Tipo de discapacidad', check: () => (selectedDisabilities().length ? null : 'Marca al menos un tipo de discapacidad para activar tus apoyos.') },
@@ -335,6 +399,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
     const items: Array<[string, string]> = [
       ['Nombre', valueOf('reg-name')],
       ['Cédula (usuario)', normalizeDigits(valueOf('reg-cedula'))],
+      ['Acceso', 'Tu cédula y la contraseña que creaste'],
       ['Celular', normalizeEcuadorPhone(valueOf('reg-phone'))],
       ['Discapacidad', selectedDisabilities().map((d) => DISABILITY_LABELS[d]).join(', ')],
       ['Ficha específica', disabilityProfile().map(describeDisability).join('; ')],
@@ -379,6 +444,10 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (step < 4) {
+      if (validateForm(form, RULES[step], summary)) go(step + 1);
+      return;
+    }
     if (!validateForm(form, RULES[4], summary)) return;
     submit.disabled = true;
     submit.textContent = 'Creando tu cuenta…';
@@ -399,6 +468,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
       });
       const id = `pac-${Date.now().toString(36)}`;
       const supportName = valueOf('reg-support-name');
+      const password = (document.getElementById('reg-password') as HTMLInputElement).value;
       addPatient({
         id,
         fullName,
@@ -406,6 +476,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
         age: ageFrom(valueOf('reg-birth')),
         phone: normalizeEcuadorPhone(valueOf('reg-phone')),
         email: valueOf('reg-email') || undefined,
+        password,
         supportContact: supportName ? `${supportName} - ${valueOf('reg-support-phone')}` : 'No registrado',
         connectivity: valueOf('reg-connectivity') as ConnectivityLevel,
         disabilities,
@@ -425,10 +496,11 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
       const menuOptions = supports.map((k) => SUPPORTS[k].menu).filter(Boolean);
       document.getElementById('reg-done-detail')!.innerHTML = `
         <p>Opciones del menú de accesibilidad que activamos: <strong>${esc(menuOptions.join(', ') || 'ninguna')}</strong>.</p>
-        <p>Tu usuario es tu cédula y, en esta demo, tu contraseña es <strong>salud2026</strong>.</p>
+        <p>Para volver a entrar usa tu cédula (<strong>${esc(normalizeDigits(valueOf('reg-cedula')))}</strong>) y la contraseña que creaste.</p>
         <p class="form-hint">Ficha generada por el agente (${esc(brief.provider)}): ${esc(brief.data.summaryBanner)}</p>`;
       form.hidden = true;
       summary.hidden = true;
+      sessionWarning.hidden = true;
       const done = document.getElementById('reg-done')!;
       done.hidden = false;
       done.querySelector<HTMLElement>('.alert-box')!.tabIndex = -1;

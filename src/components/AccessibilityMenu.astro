@@ -282,6 +282,11 @@ const toggles = {
     margin: 0;
   }
   .a11y-fieldset legend { font-weight: 800; padding-inline: 0.45rem; max-width: 100%; }
+  @media (max-width: 520px) {
+    .a11y-panel { right: .5rem; width: calc(100vw - 1rem); padding: .4rem; }
+    .a11y-fieldset { padding: .35rem; }
+    .a11y-panel :global(button) { padding: .35rem .45rem; }
+  }
   .shortcut-edit-list { list-style: none; padding: 0; margin: 0 0 0.75rem; display: grid; gap: 0.6rem; }
   .shortcut-edit-list li { display: grid; gap: 0.25rem; }
   .shortcut-input { width: 3.2rem; text-align: center; text-transform: uppercase; font-weight: 700; }

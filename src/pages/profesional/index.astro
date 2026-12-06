@@ -2,9 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Agenda del día" section="profesional" description="Agenda del profesional: confirmar, reprogramar o cancelar citas, ficha de apoyos y solicitud de intérprete (RF-09, RF-10, RF-11).">
+<BaseLayout title="Agenda del día" section="profesional" description="Agenda del profesional: confirmar, reprogramar o cancelar citas y revisar los apoyos del paciente.">
   <section class="card mb-3">
-    <span class="badge badge-info mb-1">T2-U2 · RF-09 · T3-U2 · RF-10 · T4-U2 · RF-11</span>
     <div class="flex-wrap" style="justify-content: space-between;">
       <h1 id="agenda-title" style="margin: 0;">Agenda del día</h1>
       <div class="flex-wrap" role="group" aria-label="Cambiar de día">
@@ -43,7 +42,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         <select id="rp-time" class="form-control"></select>
         <span class="form-hint">Solo se muestran horas libres de tu horario publicado.</span>
       </div>
-      <p class="form-hint">Se avisará al paciente y, si hay, al intérprete.</p>
+      <p class="form-hint">Se avisará al paciente.</p>
       <div class="flex-wrap" style="justify-content: space-between;">
         <button type="button" class="btn btn-secondary" value="cancel" id="rp-cancel">Cancelar</button>
         <button type="submit" class="btn btn-primary" value="ok">Reprogramar y avisar</button>
@@ -51,16 +50,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     </form>
   </dialog>
 
-  <!-- Solicitar intérprete (RF-11) -->
-  <dialog id="dlg-interp" class="ssb-dialog" aria-labelledby="dlg-interp-title">
-    <h2 id="dlg-interp-title">Solicitar intérprete de señas</h2>
-    <p class="form-hint" id="interp-context"></p>
-    <div id="interp-options"></div>
-    <div class="flex-wrap mt-2" style="justify-content: space-between;">
-      <button type="button" class="btn btn-secondary" id="interp-close">Cerrar</button>
-      <button type="button" class="btn btn-primary" id="interp-send">Enviar solicitud</button>
-    </div>
-  </dialog>
 </BaseLayout>
 
 <style is:global>
@@ -68,8 +57,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   @media (max-width: 900px) { .pro-layout { grid-template-columns: 1fr; } }
   .pro-side { display: grid; gap: 1rem; }
   .ficha-list { margin: 0.4rem 0 0 1.1rem; padding: 0; }
-  .interp-option { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.6rem; border: 2px solid var(--border-subtle); border-radius: var(--radius); margin-bottom: 0.5rem; cursor: pointer; }
-  .interp-option:has(input:checked) { border-color: var(--primary); }
 </style>
 
 <script>
@@ -85,7 +72,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     type Appointment,
   } from '../../lib/data/appointments';
   import { formatDate, isoDate, onDataChange } from '../../lib/data/db';
-  import { DAY_NAMES, acceptedInterpreterFor, eligibleInterpreters, latestRequestFor, sendRequest } from '../../lib/data/interpreters';
   import { logAccess } from '../../lib/data/records';
   import { esc } from '../../lib/forms';
   import { confirmReview } from '../../lib/review';
@@ -106,9 +92,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       const b: string[] = [`<button type="button" class="btn btn-secondary" data-act="ficha" data-id="${a.id}">🗂️ Ver ficha</button>`];
       if (a.status === 'RESERVADA') b.push(`<button type="button" class="btn btn-success" data-act="confirm" data-id="${a.id}">✅ Confirmar</button>`);
       if (a.status === 'RESERVADA' || a.status === 'CONFIRMADA') {
-        if (a.type === 'interprete' && !acceptedInterpreterFor(a.id) && latestRequestFor(a.id)?.status !== 'PENDIENTE') {
-          b.push(`<button type="button" class="btn btn-accent" data-act="interp" data-id="${a.id}">🤟 Solicitar intérprete</button>`);
-        }
         b.push(`<button type="button" class="btn btn-secondary" data-act="reprogram" data-id="${a.id}">📅 Reprogramar</button>`);
         b.push(`<button type="button" class="btn btn-danger" data-act="cancel" data-id="${a.id}">Cancelar</button>`);
       }
@@ -131,7 +114,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         <span class="badge badge-info">${list.length} cita(s)</span>
         <span class="badge badge-warning">${count('RESERVADA')} por confirmar</span>
         <span class="badge badge-success">${count('CONFIRMADA')} confirmadas</span>
-        <span class="badge">${list.filter((a) => a.type === 'interprete').length} con intérprete</span>`;
+        <span class="badge">${list.filter((a) => a.type === 'interprete').length} con apoyos de comunicación</span>`;
       document.getElementById('agenda')!.innerHTML = list.length
         ? list.map((a) => appointmentCard(a, 'profesional', actionsFor(a))).join('')
         : '<p>No tienes citas este día.</p>';
@@ -159,7 +142,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         <strong>Apoyos activos en la consulta:</strong>
         <ul class="ficha-list">${p.supports.map((k) => `<li>${esc(SUPPORTS[k].label)}</li>`).join('')}</ul>
         <div class="alert-box mt-2"><strong>Lista de verificación (asistente IA):</strong>
-          <ul class="ficha-list">${brief.professionalChecklist.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+          <ul class="ficha-list">${brief.professionalChecklist.filter((c) => !/intérprete/i.test(c)).map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
         </div>
         <p class="form-hint mt-1">Contacto de apoyo: ${esc(p.supportContact)}</p>`;
       box.focus();
@@ -187,23 +170,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         rpTime.focus();
         return;
       }
-      rescheduleAppointment(rpId, rpDate.value, rpTime.value, acceptedInterpreterFor(rpId)?.id);
+      rescheduleAppointment(rpId, rpDate.value, rpTime.value);
       rpTime.removeAttribute('aria-invalid');
       dlgRp.close();
       picker.focus();
       announce(`Cita reprogramada para el ${formatDate(rpDate.value)} a las ${rpTime.value}. Se avisó al paciente.`);
-    });
-
-    // ---------- Solicitar intérprete (RF-11) ----------
-    const dlgInt = document.getElementById('dlg-interp') as HTMLDialogElement;
-    let intId = '';
-    document.getElementById('interp-close')!.addEventListener('click', () => dlgInt.close());
-    document.getElementById('interp-send')!.addEventListener('click', () => {
-      const chosen = dlgInt.querySelector<HTMLInputElement>('input[name="interp"]:checked');
-      if (!chosen) return announce('Elige un intérprete de la lista.', 'assertive');
-      sendRequest(intId, chosen.value, session!.userId);
-      dlgInt.close();
-      announce('Solicitud enviada al intérprete.');
     });
 
     document.getElementById('agenda')!.addEventListener('click', async (e) => {
@@ -225,10 +196,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
             title: '¿Cancelar esta cita?',
             items: [['Paciente', p?.fullName ?? ''], ['Fecha', `${formatDate(a.date)} ${a.time}`]],
             confirmLabel: 'Sí, cancelar y avisar',
-            warning: 'Se avisará al paciente y al intérprete.',
+            warning: 'Se avisará al paciente.',
           });
           if (ok) {
-            cancelAppointment(id, acceptedInterpreterFor(id)?.id);
+            cancelAppointment(id);
             announce('Cita cancelada.');
           }
           break;
@@ -240,21 +211,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           fillTimes();
           dlgRp.showModal();
           break;
-        case 'interp': {
-          intId = id;
-          const options = eligibleInterpreters(a);
-          document.getElementById('interp-context')!.textContent = `${formatDate(a.date)} a las ${a.time} (${a.durationMin} min). Solo aparecen intérpretes con acreditación vigente y libres en ese horario.`;
-          document.getElementById('interp-options')!.innerHTML = options.length
-            ? `<fieldset style="border:none;padding:0;margin:0"><legend class="sr-only">Intérpretes disponibles</legend>${options
-                .map(
-                  (i, n) => `<label class="interp-option"><input type="radio" name="interp" value="${i.id}" ${n === 0 ? 'checked' : ''}/>
-                  <span><strong>${esc(i.fullName)}</strong><br><span class="form-hint">${esc(i.accreditationCode)} · vigente hasta ${esc(i.validUntil)} · ${esc(i.days.map((d) => DAY_NAMES[d].slice(0, 3)).join(', '))} ${esc(i.from)}–${esc(i.to)}</span></span></label>`
-                )
-                .join('')}</fieldset>`
-            : '<p class="alert-box warning">No hay intérpretes disponibles en ese horario. Reprograma la cita o intenta más tarde.</p>';
-          dlgInt.showModal();
-          break;
-        }
       }
     });
 

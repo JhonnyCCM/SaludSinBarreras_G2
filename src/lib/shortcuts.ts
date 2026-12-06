@@ -37,7 +37,7 @@ export const SHORTCUT_DEFS: ShortcutDef[] = [
   { action: 'help', code: 'KeyK', label: 'Mostrar la lista de atajos de teclado', scope: 'Todas las pantallas', editable: true },
   { action: 'subtitles', code: 'KeyS', label: 'Activar o desactivar los subtítulos', scope: 'Videoconsulta', editable: true },
   { action: 'transcript', code: 'KeyT', label: 'Mostrar u ocultar la transcripción', scope: 'Videoconsulta', editable: true },
-  { action: 'interpreter', code: 'KeyI', label: 'Fijar o agrandar la ventana del intérprete', scope: 'Videoconsulta', editable: true },
+  { action: 'interpreter', code: 'KeyI', label: 'Mostrar u ocultar glosas y pictogramas', scope: 'Videoconsulta', editable: true },
   { action: 'mic', code: 'KeyM', label: 'Activar o silenciar el micrófono', scope: 'Videoconsulta', editable: true },
   { action: 'camera', code: 'KeyV', label: 'Encender o apagar la cámara', scope: 'Videoconsulta', editable: true },
   { action: 'raiseHand', code: 'KeyP', label: 'Pedir la palabra', scope: 'Videoconsulta', editable: true },

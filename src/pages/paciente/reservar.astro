@@ -4,7 +4,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
 <BaseLayout title="Reservar cita" section="paciente" description="Reserva de cita virtual en horarios publicados (RF-02, FORM-02).">
   <section class="card mb-3">
-    <span class="badge badge-info mb-1">T2-U1 · RF-02 · FORM-02</span>
     <h1>Reservar una cita</h1>
     <p class="form-hint" style="margin: 0;">4 pasos: profesional, día, hora y confirmar. Usa las flechas para moverte entre las opciones.</p>
   </section>
@@ -90,7 +89,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       document.getElementById('book-type-note')!.innerHTML =
         `<strong>Tipo de consulta: ${esc(CONSULT_TYPE_LABELS[type])} (${prof.durations[type]} min).</strong> ` +
         (type === 'interprete'
-          ? 'Lo elegimos porque tu perfil tiene el apoyo de intérprete; el profesional lo solicitará por ti.'
+          ? 'Lo elegimos por tus apoyos de comunicación; las glosas y los subtítulos estarán disponibles en la sala.'
           : 'Tus apoyos (subtítulos, lectura en voz alta, etc.) se activarán solos en la videoconsulta.');
     }
 

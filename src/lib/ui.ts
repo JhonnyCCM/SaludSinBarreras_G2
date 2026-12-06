@@ -44,7 +44,7 @@ export function appointmentCard(a: Appointment, viewer: Role, actions = ''): str
       <h3 class="apt-title">${esc(who)}</h3>
       <p class="form-hint" style="margin: 0;">${esc(formatDate(a.date))} · ${esc(CONSULT_TYPE_LABELS[a.type])}</p>
       <p style="margin: 0.25rem 0;">${esc(a.reason)}</p>
-      <div class="flex-wrap">${statusBadge(a)} ${interpreterStatus(a)}</div>
+      <div class="flex-wrap">${statusBadge(a)}</div>
       ${actions ? `<div class="flex-wrap mt-1">${actions}</div>` : ''}
     </div>
   </article>`;

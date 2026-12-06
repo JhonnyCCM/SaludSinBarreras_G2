@@ -40,7 +40,7 @@ export const SUPPORTS: Record<SupportKey, SupportDef> = {
   focusEnhanced: { label: 'Foco reforzado', desc: 'Borde grueso en el control activo.', menu: 'Foco reforzado' },
   subtitles: { label: 'Subtítulos en vivo', desc: 'En cada videoconsulta.', menu: 'Subtítulos en vivo' },
   transcript: { label: 'Transcripción', desc: 'Texto completo de la consulta.', menu: 'Transcripción' },
-  interpreter: { label: 'Intérprete de Lengua de Señas Ecuatoriana', desc: 'Se solicita para tus citas y su ventana queda fija.', menu: 'Ventana del intérprete' },
+  interpreter: { label: 'Glosas y pictogramas automáticos', desc: 'Muestra palabras y pictogramas como apoyo visual en la consulta.', menu: null },
   visualAlerts: { label: 'Avisos visuales con vibración', desc: 'Llamadas y recordatorios sin depender del sonido.', menu: 'Alertas visuales y vibración' },
   shortcuts: { label: 'Navegación por teclado con atajos', desc: 'Atajos Alt+Shift para todo.', menu: 'Atajos de teclado' },
   largeTargets: { label: 'Botones grandes', desc: 'Controles de 44 × 44 px o más.', menu: 'Botones grandes' },

@@ -4,7 +4,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
 <BaseLayout title="Mi horario" section="profesional" description="Horario de atención por día y duración de cada tipo de consulta (RF-08, FORM-04).">
   <section class="card mb-3">
-    <span class="badge badge-info mb-1">T1-U2 · RF-08 · FORM-04</span>
     <h1>Mi horario de atención</h1>
     <p class="form-hint" style="margin: 0;">Los pacientes solo pueden reservar en los bloques que publiques aquí.</p>
   </section>
@@ -19,7 +18,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           <input id="dur-general" class="form-control" type="number" min="10" max="120" step="5" />
         </div>
         <div class="form-group">
-          <label class="form-label" for="dur-interprete">Con intérprete de señas (minutos) *</label>
+          <label class="form-label" for="dur-interprete">Con apoyos de comunicación (minutos) *</label>
           <input id="dur-interprete" class="form-control" type="number" min="15" max="150" step="5" aria-describedby="dur-interprete-hint" />
           <span class="form-hint" id="dur-interprete-hint">Recomendado: 15 minutos más que la consulta general.</span>
         </div>
@@ -89,7 +88,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         durForm,
         [
           { id: 'dur-general', label: 'General', check: range(10, 120) },
-          { id: 'dur-interprete', label: 'Con intérprete', check: (v) => range(15, 150)(v) ?? (Number(v) <= num('dur-general') ? 'Debe durar más que la consulta general: la interpretación necesita tiempo extra.' : null) },
+          { id: 'dur-interprete', label: 'Con apoyos de comunicación', check: (v) => range(15, 150)(v) ?? (Number(v) <= num('dur-general') ? 'Debe durar más que la consulta general para dar tiempo a la comunicación.' : null) },
           { id: 'dur-control', label: 'De control', check: range(10, 120) },
         ],
         document.getElementById('dur-errors')

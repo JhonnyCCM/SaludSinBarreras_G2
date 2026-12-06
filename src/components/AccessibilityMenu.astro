@@ -1,6 +1,5 @@
 ---
-// Menú de accesibilidad (F3): 15 opciones que el usuario activa, agrupadas por categoría.
-// El criterio WCAG 2.2 va al final de cada opción, igual que en el documento F3.
+// Menú de accesibilidad: 15 opciones que el usuario activa, agrupadas por categoría.
 import { SHORTCUT_DEFS, shortcutLabel } from '../lib/shortcuts';
 import AccessibilityProfiles from './AccessibilityProfiles.astro';
 
@@ -13,7 +12,6 @@ const toggles = {
   auditiva: [
     { key: 'subtitlesDefault', title: 'Subtítulos en vivo', desc: 'Subtítulos activos en la videoconsulta.', wcag: '1.2.4 AA' },
     { key: 'showTranscript', title: 'Transcripción', desc: 'Panel con el texto completo de la consulta.', wcag: '1.2.8 AAA' },
-    { key: 'pinInterpreter', title: 'Ventana del intérprete fija y grande', desc: 'El video del intérprete de señas queda fijo y ampliado.', wcag: '1.2.6 AAA' },
     { key: 'visualAlerts', title: 'Alertas visuales y vibración', desc: 'Llamadas y recordatorios con destello, texto y vibración.', wcag: '1.3.3 A' },
   ],
   motriz: [
@@ -31,8 +29,8 @@ const toggles = {
 <section class="a11y-wrapper" aria-label="Accesibilidad">
   <!-- Aviso visual de alertas (F3 · 1.3.3); se anuncia también al lector de pantalla -->
   <div id="ssb-visual-alert-banner" class="a11y-live-banner" role="status" aria-live="polite" hidden>
-    <span aria-hidden="true">🔔</span>
-    <span id="ssb-visual-alert-text"></span>
+    <span class="a11y-live-icon" aria-hidden="true">🔔</span>
+    <p id="ssb-visual-alert-text" class="a11y-live-text"></p>
     <button type="button" class="btn btn-secondary" id="ssb-close-alert-btn" aria-label="Cerrar aviso">Cerrar</button>
   </div>
 
@@ -83,7 +81,7 @@ const toggles = {
           <legend>👁️ Visual</legend>
 
           <div class="a11y-control-block" role="group" aria-labelledby="lbl-font">
-            <span class="form-label" id="lbl-font">Tamaño de texto <span class="wcag-tag">WCAG 1.4.4 AA</span></span>
+            <span class="form-label" id="lbl-font">Tamaño de texto</span>
             <div class="flex-wrap mt-1">
               <button type="button" class="btn btn-secondary" data-font-step="-0.25" aria-label="Reducir texto">A−</button>
               <button type="button" class="btn btn-secondary" data-font-set="1">100%</button>
@@ -94,7 +92,7 @@ const toggles = {
           </div>
 
           <div class="a11y-control-block mt-2" role="group" aria-labelledby="lbl-contrast">
-            <span class="form-label" id="lbl-contrast">Modo de contraste <span class="wcag-tag">WCAG 1.4.6 AAA</span></span>
+            <span class="form-label" id="lbl-contrast">Modo de contraste</span>
             <div class="flex-wrap mt-1">
               <button type="button" class="btn btn-secondary" data-contrast-mode="standard">Estándar</button>
               <button type="button" class="btn btn-secondary" data-contrast-mode="high">Alto contraste (7:1)</button>
@@ -102,7 +100,7 @@ const toggles = {
           </div>
 
           <div class="a11y-control-block mt-2" role="radiogroup" aria-labelledby="lbl-line">
-            <span class="form-label" id="lbl-line">Interlineado <span class="wcag-tag">WCAG 1.4.12 AA</span></span>
+            <span class="form-label" id="lbl-line">Interlineado</span>
             <div class="flex-wrap mt-1">
               <label class="radio-chip"><input type="radio" name="a11y-line-height" value="normal" /> Normal</label>
               <label class="radio-chip"><input type="radio" name="a11y-line-height" value="medium" /> 1,5</label>
@@ -114,7 +112,7 @@ const toggles = {
             <label class="check-card mt-1">
               <input type="checkbox" data-a11y-toggle={t.key} />
               <span class="check-card-body">
-                <strong>{t.title} <span class="wcag-tag">WCAG {t.wcag}</span></strong>
+                <strong>{t.title}</strong>
                 <span class="form-hint">{t.desc}</span>
               </span>
             </label>
@@ -131,7 +129,7 @@ const toggles = {
             <label class="check-card mt-1">
               <input type="checkbox" data-a11y-toggle={t.key} />
               <span class="check-card-body">
-                <strong>{t.title} <span class="wcag-tag">WCAG {t.wcag}</span></strong>
+                <strong>{t.title}</strong>
                 <span class="form-hint">{t.desc}</span>
               </span>
             </label>
@@ -145,7 +143,7 @@ const toggles = {
             <label class="check-card mt-1">
               <input type="checkbox" data-a11y-toggle={t.key} />
               <span class="check-card-body">
-                <strong>{t.title} <span class="wcag-tag">WCAG {t.wcag}</span></strong>
+                <strong>{t.title}</strong>
                 <span class="form-hint">{t.desc}</span>
               </span>
             </label>
@@ -183,7 +181,7 @@ const toggles = {
             <label class="check-card mt-1">
               <input type="checkbox" data-a11y-toggle={t.key} />
               <span class="check-card-body">
-                <strong>{t.title} <span class="wcag-tag">WCAG {t.wcag}</span></strong>
+                <strong>{t.title}</strong>
                 <span class="form-hint">{t.desc}</span>
               </span>
             </label>
@@ -292,23 +290,39 @@ const toggles = {
   .shortcut-input { width: 3.2rem; text-align: center; text-transform: uppercase; font-weight: 700; }
   .a11y-live-banner {
     position: fixed;
-    left: 1rem;
-    bottom: 1rem;
-    z-index: 1190;
-    max-width: min(460px, calc(100vw - 6.5rem));
+    left: 50%;
+    bottom: 5.5rem;
+    transform: translateX(-50%);
+    z-index: 1300;
+    width: min(40rem, calc(100vw - 2rem));
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.8rem 1rem;
-    border-radius: var(--radius);
+    gap: 0.85rem;
+    padding: 0.85rem 1rem;
+    border-radius: 16px;
     border: 2px solid var(--warning-border);
     background: var(--warning-bg);
     color: var(--warning-text);
     font-weight: 700;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
   }
+  .a11y-live-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 1.15rem;
+  }
+  .a11y-live-text {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    line-height: 1.35;
+  }
+  .a11y-live-banner .btn { flex: none; }
   .btn[aria-pressed='true'] {
     background: var(--primary);
     color: var(--primary-text);
@@ -444,12 +458,19 @@ const toggles = {
   syncShortcutLabels(codes);
   window.addEventListener('ssb:a11y-changed', (e) => syncUI((e as CustomEvent<AccessibilityState>).detail));
   window.addEventListener('ssb:shortcuts-changed', (e) => syncShortcutLabels((e as CustomEvent<ShortcutCodes>).detail));
+  let alertTimer = 0;
+  function hideAlert() {
+    window.clearTimeout(alertTimer);
+    alertBanner.hidden = true;
+  }
   window.addEventListener('ssb:visual-alert', (e) => {
     alertText.textContent = (e as CustomEvent<{ message: string }>).detail.message;
     alertBanner.hidden = false;
+    window.clearTimeout(alertTimer);
+    alertTimer = window.setTimeout(hideAlert, 8000);
   });
 
-  document.getElementById('ssb-close-alert-btn')?.addEventListener('click', () => (alertBanner.hidden = true));
+  document.getElementById('ssb-close-alert-btn')?.addEventListener('click', hideAlert);
   toggleBtn.addEventListener('click', () => setPanelOpen(panel.hidden));
   closeBtn.addEventListener('click', () => setPanelOpen(false));
   document.getElementById('a11y-reset-btn')?.addEventListener('click', resetAll);

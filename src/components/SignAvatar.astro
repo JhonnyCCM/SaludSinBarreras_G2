@@ -1,0 +1,76 @@
+<div class="sign-avatar-card" id="sign-avatar" data-pose="reposo">
+  <div class="sign-avatar-heading"><strong>Personaje animado</strong><span>Prototipo</span></div>
+  <svg class="sign-avatar-art" viewBox="0 0 300 310" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="avatar-bg" x2="0" y2="1"><stop stop-color="#e5f4f7"/><stop offset="1" stop-color="#c6e5e9"/></linearGradient>
+      <linearGradient id="avatar-shirt" x2="1" y2="1"><stop stop-color="#058ca1"/><stop offset="1" stop-color="#075a76"/></linearGradient>
+      <linearGradient id="avatar-skin" x2="1" y2="1"><stop stop-color="#f7c3a2"/><stop offset="1" stop-color="#dd9574"/></linearGradient>
+    </defs>
+    <rect width="300" height="310" rx="18" fill="url(#avatar-bg)"/>
+    <circle cx="150" cy="133" r="113" fill="#fff" opacity=".36"/>
+    <path d="M95 119 Q89 57 117 36 Q148 13 181 37 Q211 58 204 119 L194 149 L106 149Z" fill="#43271f"/>
+    <path d="M76 300 L82 218 Q88 178 124 166 L176 166 Q211 177 218 218 L224 300Z" fill="url(#avatar-shirt)"/>
+    <path d="M126 143 L124 174 Q150 195 176 174 L174 143" fill="url(#avatar-skin)"/>
+    <path d="M122 170 Q150 192 178 170 L173 190 Q150 206 127 190Z" fill="#e9fbfb"/>
+    <ellipse cx="150" cy="96" rx="47" ry="58" fill="url(#avatar-skin)"/>
+    <path d="M103 89 Q99 28 151 26 Q199 24 199 83 Q179 75 168 54 Q140 75 103 89Z" fill="#4b2b20"/>
+    <path d="M117 86 Q128 80 138 86 M162 86 Q173 80 183 86" fill="none" stroke="#6d3928" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="129" cy="96" rx="7" ry="5" fill="#fff"/><ellipse cx="171" cy="96" rx="7" ry="5" fill="#fff"/>
+    <circle cx="129" cy="96" r="3.3" fill="#304d45"/><circle cx="171" cy="96" r="3.3" fill="#304d45"/>
+    <path d="M145 112 Q150 115 155 112 M139 127 Q150 135 161 127" fill="none" stroke="#98574b" stroke-width="2.5" stroke-linecap="round"/>
+    <g class="avatar-arm avatar-arm-left">
+      <path d="M92 190 Q72 190 69 218 L68 255 Q70 272 85 273 Q100 272 102 255 L104 214" fill="url(#avatar-shirt)"/>
+      <path d="M69 247 Q67 264 84 268 Q100 267 103 250 L119 218 L102 210Z" fill="url(#avatar-skin)"/>
+      <g class="avatar-hand-left" fill="url(#avatar-skin)" stroke="#c37e61" stroke-width="1.5" stroke-linejoin="round">
+        <path d="M105 216 L108 191 Q109 185 113 186 L114 203 L117 183 Q118 177 122 179 L122 201 L126 185 Q127 181 130 183 L128 205 L133 194 Q136 190 139 193 L135 213 Q131 223 122 226 L110 228Z"/>
+      </g>
+    </g>
+    <g class="avatar-arm avatar-arm-right">
+      <path d="M208 190 Q228 190 231 218 L232 255 Q230 272 215 273 Q200 272 198 255 L196 214" fill="url(#avatar-shirt)"/>
+      <path d="M231 247 Q233 264 216 268 Q200 267 197 250 L181 218 L198 210Z" fill="url(#avatar-skin)"/>
+      <g class="avatar-hand-right" fill="url(#avatar-skin)" stroke="#c37e61" stroke-width="1.5" stroke-linejoin="round">
+        <path d="M195 216 L192 191 Q191 185 187 186 L186 203 L183 183 Q182 177 178 179 L178 201 L174 185 Q173 181 170 183 L172 205 L167 194 Q164 190 161 193 L165 213 Q169 223 178 226 L190 228Z"/>
+      </g>
+    </g>
+  </svg>
+  <div class="hand-preview">
+    <div><strong>Mano experimental</strong><p id="avatar-letter-status">Esperando una letra</p></div>
+    <svg id="avatar-letter-hand" class="avatar-letter-hand" viewBox="0 0 120 145" role="img" aria-label="Representación experimental de la mano" data-letter="" data-motion=""></svg>
+  </div>
+  <p class="sign-avatar-status" id="avatar-status">Esperando una frase.</p>
+  <p class="sign-avatar-note">Dibujos y movimientos experimentales sin validar en lengua de señas ecuatoriana. Para la consulta, utiliza también los subtítulos y el texto.</p>
+</div>
+
+<style>
+  .sign-avatar-card { background: #f4fbfc; border: 1px solid #b7d8de; border-radius: 14px; padding: .8rem; color: #173c4c; }
+  .sign-avatar-heading { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: .95rem; }
+  .sign-avatar-heading span { border-radius: 999px; background: #d5edf1; color: #164f5e; padding: .2rem .55rem; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+  .sign-avatar-art { display: block; width: min(100%, 255px); max-height: 270px; margin: .65rem auto; border-radius: 12px; }
+  .hand-preview { display: grid; grid-template-columns: 1fr minmax(75px, 95px); align-items: center; gap: .4rem; border: 1px solid #b7d8de; border-radius: 10px; background: #fff; padding: .5rem; font-size: .82rem; }
+  .hand-preview p { margin: .3rem 0 0; }
+  .avatar-letter-hand { width: 100%; max-height: 100px; }
+  .avatar-letter-hand[data-motion="arc"] { animation: letter-arc 1s ease-in-out infinite alternate; }
+  .avatar-letter-hand[data-motion="side"] { animation: letter-side 1s ease-in-out infinite alternate; }
+  .avatar-letter-hand[data-motion="zigzag"] { animation: letter-zigzag 1.1s linear infinite; }
+  @keyframes letter-arc { from { transform: rotate(-12deg); } to { transform: rotate(15deg); } }
+  @keyframes letter-side { from { transform: translateX(-7px); } to { transform: translateX(7px); } }
+  @keyframes letter-zigzag { 0%, 100% { transform: translate(-6px, -4px); } 33% { transform: translate(6px, -4px); } 66% { transform: translate(-6px, 4px); } }
+  .sign-avatar-status { margin: .4rem 0; font-weight: 700; font-size: .9rem; }
+  .sign-avatar-note { margin: 0; font-size: .8rem; line-height: 1.4; }
+  .avatar-arm { transform-box: view-box; }
+  .avatar-arm-left { transform-origin: 92px 190px; }
+  .avatar-arm-right { transform-origin: 208px 190px; }
+  [data-pose="hola"] .avatar-arm-right { animation: hello 1.15s ease-in-out infinite alternate; }
+  [data-pose="gracias"] .avatar-arm-right { animation: thanks 1.25s ease-in-out infinite alternate; }
+  [data-pose="dolor"] .avatar-arm-left { animation: pain-left 1.1s ease-in-out infinite alternate; }
+  [data-pose="dolor"] .avatar-arm-right { animation: pain-right 1.1s ease-in-out infinite alternate; }
+  [data-pose="agua"] .avatar-arm-right { animation: water 1.2s ease-in-out infinite alternate; }
+  @keyframes hello { from { transform: rotate(-65deg); } to { transform: rotate(-97deg); } }
+  @keyframes thanks { from { transform: rotate(-62deg); } to { transform: rotate(-105deg); } }
+  @keyframes pain-left { from { transform: rotate(35deg); } to { transform: rotate(65deg); } }
+  @keyframes pain-right { from { transform: rotate(-35deg); } to { transform: rotate(-65deg); } }
+  @keyframes water { from { transform: rotate(-20deg); } to { transform: rotate(-73deg); } }
+  @media (prefers-reduced-motion: reduce) { .avatar-arm, .avatar-letter-hand { animation: none !important; } }
+  :global(html[data-reduce-motion='true']) .avatar-arm { animation: none !important; }
+  :global(html[data-reduce-motion='true']) .avatar-letter-hand { animation: none !important; }
+</style>

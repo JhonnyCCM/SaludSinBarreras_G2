@@ -1,10 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
+import { seedLegacyFixture } from './fixtures/legacy';
 
 async function login(page: Page, role = 'profesional', user = 'MSP-130982') {
   await page.goto('/login');
-  await page.locator(`#role-${role}`).check();
   await page.locator('#login-user').fill(user);
   await page.locator('#login-pass').fill('salud2026');
   await page.locator('#login-form button[type="submit"]').click();
@@ -20,7 +20,7 @@ async function audit(page: Page) {
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(result.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.map((n) => n.target) }))).toEqual([]);
 }
-test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date('2026-12-01T15:00:00Z')); });
+test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date('2026-12-01T15:00:00Z')); await seedLegacyFixture(page); });
 
 test('confirmar, reprogramar y cancelar una cita conservando avisos y foco', async ({ page }) => {
   await login(page);
@@ -47,34 +47,14 @@ test('confirmar, reprogramar y cancelar una cita conservando avisos y foco', asy
   expect((await data(page, 'notifications')).filter((n: any) => n.userId === 'pac-003').length).toBeGreaterThan(0);
 });
 
-for (const accept of [true, false]) {
-  test(`solicitud de intérprete: ${accept ? 'aceptar' : 'rechazar con motivo y validación'}`, async ({ page }) => {
-    await login(page);
-    await page.locator('#day-next').click();
-    await page.locator('[data-act="interp"][data-id="apt-004"]').click();
-    await audit(page);
-    await page.locator('#interp-send').click();
-    const request = (await data(page, 'interpreter_requests')).find((r: any) => r.appointmentId === 'apt-004');
-    await login(page, 'interprete', request.interpreterId === 'int-001' ? 'CONADIS-LSEC-0418' : 'CONADIS-LSEC-0792');
-    if (accept) {
-      await page.locator(`[data-accept="${request.id}"]`).click();
-      await expect(page.locator('#t-acc')).toBeFocused();
-      await page.locator('[data-prep="apt-004"]').click();
-      await expect(page.locator('#prep')).toBeFocused();
-    } else {
-      await page.locator(`[data-reject="${request.id}"]`).click();
-      await page.locator('#reject-form button[type="submit"]').click();
-      await expect(page.locator('#reject-reason')).toHaveAttribute('aria-invalid', 'true');
-      await page.locator('#reject-cancel').click();
-      await page.locator(`[data-reject="${request.id}"]`).click();
-      await expect(page.locator('#reject-reason')).not.toHaveAttribute('aria-invalid', 'true');
-      await page.locator('#reject-reason').selectOption({ index: 1 });
-      await page.locator('#reject-form button[type="submit"]').click();
-      await expect(page.locator('#t-pend')).toBeFocused();
-    }
-    expect((await data(page, 'interpreter_requests')).find((r: any) => r.id === request.id).status).toBe(accept ? 'ACEPTADA' : 'RECHAZADA');
-  });
-}
+test('el profesional consulta los apoyos automáticos sin solicitar un intérprete', async ({ page }) => {
+  await login(page);
+  await page.locator('#day-next').click();
+  await expect(page.locator('[data-act="interp"]')).toHaveCount(0);
+  await page.locator('[data-act="ficha"][data-id="apt-004"]').click();
+  await expect(page.locator('#ficha')).toContainText('Glosas y pictogramas automáticos');
+  await audit(page);
+});
 
 test('receta valida filas, dosis y hora; genera recordatorios y registra una sola toma', async ({ page }) => {
   await login(page);
@@ -132,17 +112,13 @@ test('crear, retirar y recuperar permiso sin perder el foco; descargar transcrip
   await audit(page);
 });
 
-test('una cita cancelada deja de ofrecer solicitudes pendientes al intérprete', async ({ page }) => {
-  await login(page, 'profesional', 'MSP-130982');
-  await page.locator('#day-next').click();
-  await page.locator('[data-act="interp"][data-id="apt-004"]').click();
-  await page.locator('#interp-send').click();
-  await page.locator('[data-act="cancel"][data-id="apt-004"]').click();
-  await page.locator('[data-review="ok"]').click();
-  const request = (await data(page, 'interpreter_requests')).find((r: any) => r.appointmentId === 'apt-004');
-  await login(page, 'interprete', request.interpreterId === 'int-001' ? 'CONADIS-LSEC-0418' : 'CONADIS-LSEC-0792');
-  await expect(page.locator('#int-status')).toContainText('Acreditación');
-  await expect(page.locator(`[data-accept="${request.id}"]`)).toHaveCount(0);
+test('el acceso ya no ofrece una cuenta de intérprete humano', async ({ page }) => {
+  await page.goto('/login');
+  await page.locator('#login-user').fill('CONADIS-LSEC-0418');
+  await page.locator('#login-pass').fill('salud2026');
+  await page.locator('#login-form button[type="submit"]').click();
+  await expect(page.locator('#login-errors')).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
 });
 
 test('leer avisos conserva el foco y las tareas de la guía no lo pierden al actualizarse', async ({ page }) => {
@@ -159,7 +135,7 @@ test('leer avisos conserva el foco y las tareas de la guía no lo pierden al act
   await expect(page.locator('#care-guide-tasks a').first()).toBeFocused();
 });
 
-for (const role of ['publico', 'paciente', 'profesional', 'interprete']) {
+for (const role of ['publico', 'paciente', 'profesional']) {
   test(`auditoría WCAG automática: ${role}`, async ({ page }) => {
     if (role !== 'publico') await login(page, role, role === 'paciente' ? '1314567890' : role === 'interprete' ? 'CONADIS-LSEC-0418' : 'MSP-130982');
     const paths = role === 'publico' ? ['/', '/login', '/paciente/registro', '/ayuda', '/trazabilidad', '/ia-harness'] : role === 'paciente' ? ['/paciente', '/paciente/perfil', '/paciente/reservar', '/paciente/preguntas', '/paciente/sala', '/paciente/indicaciones', '/paciente/recordatorios', '/paciente/privacidad'] : role === 'profesional' ? ['/profesional', '/profesional/horario', '/profesional/consulta', '/profesional/resumen', '/profesional/receta', '/profesional/historia', '/profesional/seguimiento'] : ['/interprete', '/interprete/acreditacion', '/interprete/sesion'];

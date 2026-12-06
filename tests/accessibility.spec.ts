@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { seedLegacyFixture } from './fixtures/legacy';
+
+test.beforeEach(async ({ page }) => { await seedLegacyFixture(page); });
 
 test('inicio de sesión aplica apoyos del paciente y cambio de rol los restablece', async ({ page }) => {
   await page.goto('/login');
@@ -9,7 +12,6 @@ test('inicio de sesión aplica apoyos del paciente y cambio de rol los restablec
   await expect(page.locator('html')).toHaveAttribute('data-contrast', 'high');
   await page.locator('#logout-btn').click();
   await page.goto('/login');
-  await page.locator('#role-profesional').check();
   await page.locator('#login-user').fill('MSP-130982');
   await page.locator('#login-pass').fill('salud2026');
   await page.locator('#login-form button[type="submit"]').click();
@@ -35,7 +37,6 @@ test('reserva de cita con revisión y aparición en el panel', async ({ page }) 
 
 test('borrador IA revisado y firmado por profesional', async ({ page }) => {
   await page.goto('/login');
-  await page.locator('#role-profesional').check();
   await page.locator('#login-user').fill('MSP-130982');
   await page.locator('#login-pass').fill('salud2026');
   await page.locator('#login-form button[type="submit"]').click();

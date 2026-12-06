@@ -3,6 +3,7 @@
 //! Mensajes del cliente (JSON con campo `tipo`):
 //! - `transcripcion` { hablante, texto }: una frase dicha en la consulta. El agente la convierte en
 //!   subtítulo + glosas LSEc + segmentos para lector de pantalla y la reenvía a toda la sala.
+//! - `parcial` { hablante, texto }: subtítulo provisional, sin guardar ni generar glosas.
 //! - `turno` { quien, accion: "pedir" | "ceder" | "conceder" }: indicador de turno de palabra (RF-22).
 //! - `presencia` { rol, nombre, estado, apoyos? }: panel de participantes (RF-12).
 //! - `ping`: responde `pong` solo al emisor.
@@ -50,6 +51,7 @@ pub struct ParamsSala {
 #[serde(tag = "tipo", rename_all = "lowercase")]
 enum Entrante {
     Transcripcion { hablante: String, texto: String },
+    Parcial { hablante: String, texto: String },
     Turno { quien: String, accion: String },
     Presencia { rol: String, nombre: String, estado: String, #[serde(default)] apoyos: Vec<String> },
     Ping,
@@ -70,8 +72,14 @@ pub fn evento_transcripcion(hablante: &str, texto: &str) -> Result<Value, String
 
 fn procesar(texto: &str) -> Result<(Value, bool), String> {
     let msg: Entrante = serde_json::from_str(texto)
-        .map_err(|_| "Mensaje no reconocido. El canal solo acepta transcripcion, turno, presencia o ping.".to_string())?;
+        .map_err(|_| "Mensaje no reconocido. El canal solo acepta transcripcion, parcial, turno, presencia o ping.".to_string())?;
     Ok(match msg {
+        Entrante::Parcial { hablante, texto } => {
+            if !texto.trim().is_empty() {
+                guardrails::texto_permitido(&texto)?;
+            }
+            (json!({ "tipo": "parcial", "hablante": hablante, "texto": texto }), true)
+        }
         Entrante::Transcripcion { hablante, texto } => {
             if texto.trim().is_empty() {
                 return Err("La transcripción está vacía.".into());
@@ -174,6 +182,17 @@ mod pruebas {
         assert!(difundir);
         assert_eq!(v["senas"]["textoGlosado"], "MAÑANA TOMAR PASTILLA");
         assert!(v["lector"][0]["texto"].as_str().unwrap().starts_with("doctora Viteri:"));
+    }
+
+    #[test]
+    fn parcial_se_difunde_sin_generar_glosas_y_se_puede_limpiar() {
+        let (v, difundir) = procesar(r#"{"tipo":"parcial","hablante":"Dra. Viteri","texto":"Tengo dolor"}"#).unwrap();
+        assert!(difundir);
+        assert_eq!(v["texto"], "Tengo dolor");
+        assert!(v.get("senas").is_none());
+        let (v, difundir) = procesar(r#"{"tipo":"parcial","hablante":"Dra. Viteri","texto":""}"#).unwrap();
+        assert!(difundir);
+        assert_eq!(v["texto"], "");
     }
 
     #[test]

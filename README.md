@@ -3,6 +3,8 @@
 Plataforma web de telemedicina accesible para personas con discapacidad visual, auditiva, motriz, cognitiva o del habla.
 Prototipo de la materia Usabilidad y Accesibilidad (ULEAM), construido a partir de los formatos F1 a F4.
 
+La interfaz incorpora como referencia visual el [logotipo del portal del IESS](https://www.iess.gob.ec/wp-content/themes/s5_business_line/images/s5_logo.png) y utiliza Open Sans, disponible localmente bajo la licencia incluida en `public/fonts/OFL-Open-Sans.txt`. Es un prototipo académico independiente.
+
 **Equipo:** Elkin Delgado Licoa (líder y desarrollo) · Jork Lucas Garcia (análisis) · Jhonny Castillo Mero (pruebas y desarrollo de apoyo)
 
 ## Cómo ejecutarlo
@@ -22,30 +24,28 @@ Otros comandos: `npm run build`, `npm run preview`, `npm run check` (tipos con `
 
 ## Cuentas de prueba
 
-Contraseña de todas: `salud2026`. También hay botones de un clic en `/login` y en el inicio.
-
-El acceso principal de la demostración es **elegir un perfil → entrar al panel con sus apoyos**. Las tarjetas muestran la discapacidad y los apoyos guardados antes de entrar. El formulario de usuario/contraseña y el registro quedan disponibles para quienes los necesiten. Elegir un perfil inicia la sesión y aplica sus ajustes en una sola acción; ya no hay un botón separado de «Aplicar sus apoyos».
+Inicia sesión en `/login` con el usuario de la tabla; el tipo de cuenta se identifica automáticamente. La contraseña de estas cuentas ficticias es `salud2026`. Al entrar como paciente se aplican sus apoyos guardados.
 
 | Rol | Usuario | Persona |
 |---|---|---|
-| Profesional (rol principal) | `MSP-130982` | Dra. Valeria Viteri, Medicina Familiar |
-| Paciente | `1314567890` | María Fernanda López, discapacidad auditiva |
-| Paciente | `1308745123` | Carlos Alberto Mendoza, discapacidad visual |
-| Paciente | `1309988776` | Rosa Elena Zambrano, discapacidad motriz y cognitiva |
-| Paciente | `1311122233` | Andrés Javier Vera, discapacidad del habla / comunicación no verbal |
-| Intérprete | `CONADIS-LSEC-0418` | Lic. Gabriela Intriago |
+| Profesional | `MSP-130982` | Dra. Valeria Viteri, Medicina General |
+| Profesional | `MSP-118455` | Dr. Andrés Cedeño, Psicología |
+| Profesional | `MSP-142310` | Dra. Camila Zamora, Pediatría |
+| Paciente | `9900000001` | Mateo Pérez, 8 años, discapacidad auditiva |
+| Paciente | `9900000002` | Sofía Torres, 7 años, sin discapacidad registrada |
+| Paciente | `9900000003` | Daniel Ruiz, 10 años, sin discapacidad registrada |
+
+Las cuentas antiguas de ejemplo y sus citas se retiran de las vistas. En los navegadores que ya las tenían se conserva un respaldo local; los registros de otras personas se mantienen. Los identificadores y contactos de los niños son ficticios.
 
 Los datos viven en el navegador (localStorage) y se sincronizan entre pestañas: abre al paciente en una pestaña y a la
-profesional en otra para ver los avisos en vivo. Si cambió el día, aparece un aviso para actualizar los datos de ejemplo
-(también en **Ayuda › Opciones de la demostración**).
+profesional en otra para ver los avisos en vivo. Para volver a los datos de ejemplo: **Ayuda › Opciones de la demostración**.
 
 ## Flujo sugerido para la presentación
 
 1. **Paciente nuevo** (`/paciente/registro`): marcar una discapacidad muestra sus apoyos y, al guardar, el menú de accesibilidad se configura solo.
-2. **Profesional** (`/profesional`): confirmar citas, ver la ficha de apoyos, solicitar intérprete.
-3. **Intérprete** (`/interprete`): aceptar la solicitud y preparar la sesión con el glosario.
-4. **Videoconsulta** (`/profesional/consulta`, `/paciente/sala`, `/interprete/sesion`): con el agente Rust encendido, cada frase se convierte en subtítulo, glosas de señas y texto para lector de pantalla en todas las pestañas de la sala.
-5. **Cierre clínico**: resumen IA → firma → receta (genera recordatorios) → historia clínica → seguimiento.
+2. **Profesional** (`/profesional`): confirmar citas y consultar la ficha de apoyos.
+3. **Videoconsulta** (`/profesional/consulta`, `/paciente/sala`): el agente Rust comparte la comunicación en tiempo real y permite conectar la cámara y el micrófono entre dispositivos.
+4. **Cierre clínico**: resumen IA → firma → receta (genera recordatorios) → historia clínica → seguimiento.
 
 ## Estructura
 
@@ -72,6 +72,6 @@ F3 con su criterio WCAG y los criterios del F4 con su implementación.
 
 ## Límites del prototipo
 
-- Las glosas de Lengua de Señas Ecuatoriana se generan por reglas: son un apoyo visual y no reemplazan al intérprete acreditado.
-- El video entre participantes es simulado (cada pestaña ve su propia cámara); el canal en tiempo real sí comparte subtítulos, señas, turnos y presencia.
+- Las glosas y pictogramas se generan por reglas como apoyo visual. El personaje y las ilustraciones del alfabeto manual son experimentales y no han sido validados por personas conocedoras de LSEC; no traducen una consulta a Lengua de Señas Ecuatoriana.
+- La videollamada usa WebRTC y requiere que los dispositivos puedan conectarse directamente; todavía no dispone de servidor de retransmisión. Para usar cámara y micrófono desde otro dispositivo es necesario acceder mediante HTTPS.
 - No hay servidor de datos ni autenticación real: es un prototipo para validar usabilidad y accesibilidad.

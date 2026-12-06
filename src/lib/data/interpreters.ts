@@ -39,10 +39,7 @@ export const interpreters = collection<Interpreter>('interpreters', () => [
   { id: 'int-003', fullName: 'Lic. Paola Mera', accreditationCode: 'CONADIS-LSEC-0311', validUntil: isoDate(-10), days: [1, 2, 3, 4, 5], from: '08:00', to: '16:00' },
 ]);
 
-export const requests = collection<InterpreterRequest>('interpreter_requests', () => [
-  { id: 'req-001', appointmentId: 'apt-001', interpreterId: 'int-001', professionalId: 'prof-001', status: 'ACEPTADA', createdAt: new Date().toISOString(), respondedAt: new Date().toISOString() },
-  { id: 'req-002', appointmentId: 'apt-005', interpreterId: 'int-001', professionalId: 'prof-002', status: 'PENDIENTE', createdAt: new Date().toISOString() },
-]);
+export const requests = collection<InterpreterRequest>('interpreter_requests', () => []);
 
 export const isAccreditationValid = (i: Interpreter, onDate = isoDate(0)) => i.validUntil >= onDate;
 

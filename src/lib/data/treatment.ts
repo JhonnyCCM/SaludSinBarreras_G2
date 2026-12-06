@@ -40,19 +40,7 @@ export interface Reminder {
 /** Una toma se considera omitida si pasaron más de 2 horas sin registrarla. */
 const GRACE_MS = 2 * 60 * 60 * 1000;
 
-const SEED_PRESCRIPTION: Prescription = {
-  id: 'rx-000',
-  appointmentId: 'apt-000',
-  patientId: 'pac-002',
-  professionalId: 'prof-001',
-  createdAt: `${isoDate(-7)}T10:30:00`,
-  items: [
-    { id: 'rxi-1', medicine: 'Losartán', dose: '50 mg, 1 pastilla', everyHours: 24, days: 30, firstTime: '08:00' },
-    { id: 'rxi-2', medicine: 'Timolol 0,5 %', dose: '1 gota en cada ojo', everyHours: 12, days: 30, firstTime: '08:00' },
-  ],
-};
-
-export const prescriptions = collection<Prescription>('prescriptions', () => [SEED_PRESCRIPTION]);
+export const prescriptions = collection<Prescription>('prescriptions', () => []);
 
 function buildReminders(rx: Prescription, startDate: string, horizonDays = 10): Reminder[] {
   const list: Reminder[] = [];
@@ -75,21 +63,7 @@ function buildReminders(rx: Prescription, startDate: string, horizonDays = 10): 
   return list;
 }
 
-export const reminders = collection<Reminder>('reminders', () => {
-  // Historial de una semana con algunas tomas registradas y otras omitidas, más las próximas.
-  // Siempre desde la receta de ejemplo: si se usara prescriptions.all()[0] y el paciente ya recibió
-  // una receta nueva antes de sembrar, la semilla duplicaría esa receta con fechas pasadas.
-  const seeded = buildReminders(SEED_PRESCRIPTION, isoDate(-6), 9);
-  const now = Date.now();
-  return seeded.map((r, i) => {
-    const due = new Date(r.dueAt).getTime();
-    if (due + GRACE_MS < now) {
-      const taken = i % 5 !== 3;
-      return { ...r, status: taken ? 'TOMADA' : 'OMITIDA', registeredAt: taken ? new Date(due + 10 * 60000).toISOString() : undefined };
-    }
-    return r;
-  });
-});
+export const reminders = collection<Reminder>('reminders', () => []);
 
 /** Marca como omitidas las tomas vencidas y devuelve los recordatorios del paciente ordenados. */
 export function remindersOf(patientId: string): Reminder[] {

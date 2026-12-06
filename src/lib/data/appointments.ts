@@ -35,13 +35,17 @@ export interface Appointment {
 const now = () => new Date().toISOString();
 
 export const appointments = collection<Appointment>('appointments', () => [
-  { id: 'apt-000', patientId: 'pac-002', professionalId: 'prof-001', specialty: 'Medicina Familiar', date: isoDate(-7), time: '10:00', durationMin: 20, type: 'general', status: 'ATENDIDA', reason: 'Control de presión arterial y glaucoma', comprehensionConfirmed: true, createdAt: now() },
-  { id: 'apt-001', patientId: 'pac-001', professionalId: 'prof-001', specialty: 'Medicina Familiar', date: isoDate(0), time: '09:00', durationMin: 35, type: 'interprete', status: 'CONFIRMADA', reason: 'Dolor de garganta y fiebre desde hace tres días', createdAt: now() },
-  { id: 'apt-002', patientId: 'pac-002', professionalId: 'prof-001', specialty: 'Medicina Familiar', date: isoDate(0), time: '10:00', durationMin: 20, type: 'general', status: 'CONFIRMADA', reason: 'Revisión de resultados de presión arterial', createdAt: now() },
-  { id: 'apt-003', patientId: 'pac-003', professionalId: 'prof-001', specialty: 'Medicina Familiar', date: isoDate(0), time: '11:00', durationMin: 20, type: 'general', status: 'RESERVADA', reason: 'Mareos por la mañana y control de medicación', createdAt: now() },
-  { id: 'apt-004', patientId: 'pac-001', professionalId: 'prof-001', specialty: 'Medicina Familiar', date: isoDate(1), time: '09:00', durationMin: 35, type: 'interprete', status: 'RESERVADA', reason: 'Control de resultados de laboratorio', createdAt: now() },
-  { id: 'apt-005', patientId: 'pac-001', professionalId: 'prof-002', specialty: 'Neurología y Rehabilitación', date: isoDate(2), time: '10:00', durationMin: 45, type: 'interprete', status: 'CONFIRMADA', reason: 'Valoración de vértigo', createdAt: now() },
+  ...childrenDemoAppointments(),
 ]);
+
+/** Citas ficticias para poder probar las tres cuentas infantiles sin alterar las citas existentes. */
+export function childrenDemoAppointments(): Appointment[] {
+  return [
+    { id: 'apt-demo-nino-1', patientId: 'pac-demo-nino-1', professionalId: 'prof-001', specialty: 'Medicina General', date: isoDate(0), time: '09:40', durationMin: 35, type: 'interprete', status: 'CONFIRMADA', reason: 'Consulta de ejemplo con Mateo', createdAt: now() },
+    { id: 'apt-demo-nino-2', patientId: 'pac-demo-nino-2', professionalId: 'prof-001', specialty: 'Medicina General', date: isoDate(0), time: '12:00', durationMin: 20, type: 'general', status: 'CONFIRMADA', reason: 'Control general de ejemplo', createdAt: now() },
+    { id: 'apt-demo-nino-3', patientId: 'pac-demo-nino-3', professionalId: 'prof-002', specialty: 'Psicología', date: isoDate(1), time: '11:00', durationMin: 30, type: 'general', status: 'CONFIRMADA', reason: 'Consulta de psicología de ejemplo', createdAt: now() },
+  ];
+}
 
 export function sortByDateTime(list: Appointment[]): Appointment[] {
   return [...list].sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));

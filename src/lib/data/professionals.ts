@@ -8,7 +8,7 @@ export type ConsultType = 'general' | 'interprete' | 'control';
 
 export const CONSULT_TYPE_LABELS: Record<ConsultType, string> = {
   general: 'General',
-  interprete: 'Con intérprete de señas',
+  interprete: 'Con apoyos de comunicación',
   control: 'De control',
 };
 
@@ -28,26 +28,33 @@ export interface WorkDay {
   end: string;
 }
 
+export const pediatrician: Professional = {
+  id: 'prof-003', name: 'Dra. Camila Zamora', specialty: 'Pediatría', registry: 'MSP-142310',
+  durations: { general: 25, interprete: 40, control: 20 },
+};
+
 export const professionals = collection<Professional>('professionals', () => [
   {
     id: 'prof-001',
     name: 'Dra. Valeria Viteri',
-    specialty: 'Medicina Familiar',
+    specialty: 'Medicina General',
     registry: 'MSP-130982',
     durations: { general: 20, interprete: 35, control: 15 },
   },
   {
     id: 'prof-002',
     name: 'Dr. Andrés Cedeño',
-    specialty: 'Neurología y Rehabilitación',
+    specialty: 'Psicología',
     registry: 'MSP-118455',
     durations: { general: 30, interprete: 45, control: 20 },
   },
+  pediatrician,
 ]);
 
 export const workDays = collection<WorkDay>('work_days', () => [
   ...[0, 1, 2, 3].map((d) => ({ id: `wd-v${d}`, professionalId: 'prof-001', date: isoDate(d), start: '08:00', end: '13:00' })),
   ...[1, 2, 3].map((d) => ({ id: `wd-c${d}`, professionalId: 'prof-002', date: isoDate(d), start: '09:00', end: '12:00' })),
+  ...[0, 1, 2, 3].map((d) => ({ id: `wd-p${d}`, professionalId: 'prof-003', date: isoDate(d), start: '08:00', end: '13:00' })),
 ]);
 
 export function workDaysOf(professionalId: string): WorkDay[] {

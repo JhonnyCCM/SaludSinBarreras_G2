@@ -34,13 +34,29 @@ export interface SegmentoLector {
   pausaMs: number;
 }
 
+/** Señalización WebRTC. El audio y el video viajan entre navegadores, no dentro del mensaje. */
+export interface VideoSignal {
+  tipo: 'video-signal';
+  desde: string;
+  destino?: string;
+  rol: string;
+  nombre: string;
+  accion: 'hola' | 'respuesta' | 'oferta' | 'aceptar' | 'candidato' | 'salir';
+  descripcion?: RTCSessionDescriptionInit;
+  candidato?: RTCIceCandidateInit;
+}
+
 export type RoomEvent =
+  | VideoSignal
+  | { tipo: 'parcial'; hablante: string; texto: string }
   | { tipo: 'transcripcion'; hablante: string; texto: string; ts: string; senas: Traduccion; lector: SegmentoLector[] }
   | { tipo: 'turno'; quien: string; accion: 'pedir' | 'ceder' | 'conceder'; ts: string }
   | { tipo: 'presencia'; rol: string; nombre: string; estado: string; apoyos: string[] }
   | { tipo: 'error'; mensaje: string };
 
 export type OutgoingMessage =
+  | VideoSignal
+  | { tipo: 'parcial'; hablante: string; texto: string }
   | { tipo: 'transcripcion'; hablante: string; texto: string }
   | { tipo: 'turno'; quien: string; accion: 'pedir' | 'ceder' | 'conceder' }
   | { tipo: 'presencia'; rol: string; nombre: string; estado: string; apoyos?: string[] };
@@ -127,11 +143,36 @@ function lectorLocal(texto: string, hablante: string): SegmentoLector[] {
 
 function localEvent(msg: OutgoingMessage): RoomEvent {
   const ts = new Date().toISOString();
+  if (msg.tipo === 'video-signal') return msg;
+  if (msg.tipo === 'parcial') return msg;
   if (msg.tipo === 'transcripcion') {
     return { ...msg, ts, senas: glosarLocal(msg.texto), lector: lectorLocal(msg.texto, msg.hablante) };
   }
   if (msg.tipo === 'turno') return { ...msg, ts };
   return { ...msg, apoyos: msg.apoyos ?? [] };
+}
+
+// El agente instalado ya retransmite presencia arbitraria. Reservamos un canal interno
+// para señalización, conservando compatibilidad sin interrumpir el agente en ejecución.
+const SIGNAL_ROLE = '__ssb_video_v1__';
+function toWireMessage(msg: OutgoingMessage): object {
+  return msg.tipo === 'video-signal'
+    ? { tipo: 'presencia', rol: SIGNAL_ROLE, nombre: JSON.stringify(msg), estado: 'senal', apoyos: [] }
+    : msg;
+}
+
+function fromWireMessage(raw: unknown): RoomEvent | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const event = raw as Record<string, unknown>;
+  if (event.tipo === 'presencia' && event.rol === SIGNAL_ROLE) {
+    try {
+      if (typeof event.nombre !== 'string' || event.nombre.length > 100_000) return null;
+      const signal = JSON.parse(event.nombre) as VideoSignal;
+      if (signal.tipo !== 'video-signal' || typeof signal.desde !== 'string' || typeof signal.rol !== 'string' || typeof signal.nombre !== 'string' || !['hola', 'respuesta', 'oferta', 'aceptar', 'candidato', 'salir'].includes(signal.accion)) return null;
+      return signal;
+    } catch { return null; }
+  }
+  return raw as RoomEvent;
 }
 
 // ---------------- Conexión ----------------
@@ -170,8 +211,10 @@ export function connectRoom(roomId: string, onEvent: (e: RoomEvent) => void): Pr
         window.clearTimeout(timer);
         if (settled) return ws.close();
         settled = true;
-        ws.onmessage = (e) => onEvent(JSON.parse(e.data) as RoomEvent);
-        resolve({ mode: 'agente', send: (msg) => ws.send(JSON.stringify(msg)), close: () => ws.close() });
+        ws.onmessage = (e) => {
+          try { const event = fromWireMessage(JSON.parse(e.data)); if (event) onEvent(event); } catch { /* Mensaje inválido. */ }
+        };
+        resolve({ mode: 'agente', send: (msg) => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(toWireMessage(msg))); }, close: () => ws.close() });
       };
       ws.onerror = () => {
         window.clearTimeout(timer);

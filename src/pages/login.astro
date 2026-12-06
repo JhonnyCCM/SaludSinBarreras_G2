@@ -1,38 +1,25 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import DemoAccess from '../components/DemoAccess.astro';
 ---
 
 <BaseLayout title="Iniciar sesión" description="Inicio de sesión accesible sin captcha (FORM-11, WCAG 3.3.8).">
-  <div class="page-narrow">
+  <div class="page-narrow login-split">
     <div id="expired-note" class="alert-box warning mb-2" role="status" hidden>
       <strong>Tu sesión expiró por inactividad.</strong> Lo que habías escrito se guardó: lo recuperarás al volver a entrar.
     </div>
 
     <section class="card">
-      <span class="badge badge-info mb-1">FORM-11 · WCAG 3.3.8 · 1.3.5</span>
       <h1>Iniciar sesión</h1>
-      <p>Si vas a probar el proyecto, elige un perfil preparado. Sus apoyos ya están guardados.</p>
-      <DemoAccess />
-      <h2>Usar mi usuario y contraseña</h2>
+      <p>Ingresa con tu usuario y contraseña. Te llevaremos al espacio que corresponde a tu cuenta.</p>
       <p class="form-hint">También puedes pegar tu contraseña o usar tu gestor de contraseñas.</p>
 
       <div id="login-errors" class="error-summary" tabindex="-1" hidden></div>
 
       <form id="login-form" novalidate>
-        <fieldset class="plain-fieldset">
-          <legend class="form-label">¿Cómo vas a ingresar? *</legend>
-          <div class="role-options">
-            <label class="check-card"><input type="radio" name="role" value="paciente" id="role-paciente" checked /> <span class="check-card-body"><strong>Paciente</strong><span class="form-hint">Usuario: tu cédula</span></span></label>
-            <label class="check-card"><input type="radio" name="role" value="profesional" id="role-profesional" /> <span class="check-card-body"><strong>Profesional de salud</strong><span class="form-hint">Usuario: tu registro MSP</span></span></label>
-            <label class="check-card"><input type="radio" name="role" value="interprete" id="role-interprete" /> <span class="check-card-body"><strong>Intérprete de señas</strong><span class="form-hint">Usuario: tu código de acreditación</span></span></label>
-          </div>
-        </fieldset>
-
-        <div class="form-group mt-2">
-          <label class="form-label" for="login-user">Usuario *</label>
+        <div class="form-group">
+          <label class="form-label" for="login-user">Cédula o registro profesional *</label>
           <input class="form-control" id="login-user" name="username" autocomplete="username" aria-describedby="login-user-hint" />
-          <span class="form-hint" id="login-user-hint">Ejemplo: 1314567890</span>
+          <span class="form-hint" id="login-user-hint">Paciente: cédula de 10 números. Profesional: registro MSP, por ejemplo MSP-130982.</span>
         </div>
 
         <div class="form-group">
@@ -54,35 +41,44 @@ import DemoAccess from '../components/DemoAccess.astro';
 
 <style is:global>
   .page-narrow { max-width: 760px; margin-inline: auto; }
-  .plain-fieldset { border: none; padding: 0; margin: 0; }
-  .role-options { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); margin-top: 0.4rem; }
+  .login-split.page-narrow { max-width: none; margin-inline: 0; width: 100%; }
+  #contenido-principal:has(.login-split) > .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  #contenido-principal:has(.login-split) #care-guide {
+    margin: 0;
+    padding: 1rem;
+    font-size: 0.92rem;
+  }
+  #contenido-principal:has(.login-split) #care-guide .guide-chat { gap: 0.7rem; align-items: flex-start; }
+  #contenido-principal:has(.login-split) #care-guide .guide-avatar { width: 44px; height: 44px; }
+  #contenido-principal:has(.login-split) #care-guide h2 { font-size: 1.15rem; margin: 0.15rem 0; }
+  #contenido-principal:has(.login-split) #care-guide .guide-content {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    margin-top: 0.9rem;
+  }
+  #contenido-principal:has(.login-split) #care-guide .guide-tasks { flex-direction: column; align-items: stretch; }
+  #contenido-principal:has(.login-split) #care-guide .guide-tasks .btn { width: 100%; }
+  #contenido-principal:has(.login-split) #care-guide .guide-footnote { margin-top: 0.85rem; }
+  @media (max-width: 860px) {
+    #contenido-principal:has(.login-split) > .container { grid-template-columns: 1fr; }
+  }
 </style>
 
 <script>
   import { announce } from '../lib/announce';
   import { setFieldError, validateForm, rules, valueOf } from '../lib/forms';
-  import { ROLE_HOME, authenticate, startSession, sessionDestination, type Account, type Role } from '../lib/session';
+  import { authenticateByUsername, startSession, sessionDestination, type Account } from '../lib/session';
 
   const params = new URLSearchParams(location.search);
   const form = document.getElementById('login-form') as HTMLFormElement;
   const summary = document.getElementById('login-errors') as HTMLElement;
-  const userHint = document.getElementById('login-user-hint') as HTMLElement;
 
   if (params.has('expirada')) (document.getElementById('expired-note') as HTMLElement).hidden = false;
-
-  const HINTS: Record<Role, string> = {
-    paciente: 'Tu cédula de 10 dígitos. Ejemplo: 1314567890',
-    profesional: 'Tu registro MSP. Ejemplo: MSP-130982',
-    interprete: 'Tu código de acreditación. Ejemplo: CONADIS-LSEC-0418',
-  };
-
-  const selectedRole = () => (form.querySelector<HTMLInputElement>('input[name="role"]:checked')?.value ?? 'paciente') as Role;
-  const syncHint = () => (userHint.textContent = HINTS[selectedRole()]);
-
-  const preset = params.get('rol') as Role | null;
-  if (preset && ROLE_HOME[preset]) (document.getElementById(`role-${preset}`) as HTMLInputElement).checked = true;
-  syncHint();
-  form.querySelectorAll('input[name="role"]').forEach((r) => r.addEventListener('change', syncHint));
 
   function goHome(account: Pick<Account, 'role' | 'userId' | 'name'>) {
     startSession(account);
@@ -104,13 +100,13 @@ import DemoAccess from '../components/DemoAccess.astro';
     const ok = validateForm(
       form,
       [
-        { id: 'login-user', label: 'Usuario', check: rules.required('Escribe tu usuario: ' + HINTS[selectedRole()]) },
+        { id: 'login-user', label: 'Usuario', check: rules.required('Escribe tu cédula de 10 números o tu registro MSP.') },
         { id: 'login-pass', label: 'Contraseña', check: rules.required('Escribe tu contraseña. Puedes pegarla.') },
       ],
       summary
     );
     if (!ok) return;
-    const result = authenticate(selectedRole(), valueOf('login-user'), (document.getElementById('login-pass') as HTMLInputElement).value);
+    const result = authenticateByUsername(valueOf('login-user'), (document.getElementById('login-pass') as HTMLInputElement).value);
     if ('error' in result) {
       const field = document.getElementById(result.field === 'username' ? 'login-user' : 'login-pass')!;
       setFieldError(field, result.error);

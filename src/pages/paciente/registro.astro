@@ -15,13 +15,12 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
 ---
 
 <BaseLayout title="Registro de paciente" description="Registro de pacientes por tipo de discapacidad con apoyos que se habilitan automáticamente (RF-01, FORM-01).">
-  <section class="card mb-3">
-    <span class="badge badge-info mb-1 technical-only">T1-U1 · RF-01 · FORM-01</span>
+  <section class="card mb-3 reg-center">
     <h1>Crea tu cuenta de paciente</h1>
     <p>Indica tu tipo de discapacidad y activaremos los apoyos que te corresponden. Puedes cambiarlos antes de guardar.</p>
     <p class="form-hint">Los campos con * son obligatorios. Tu avance se guarda solo: si sales, lo recuperas al volver.</p>
     <div class="mt-2">
-      <div class="flex-wrap" style="justify-content: space-between;">
+        <div class="flex-wrap reg-progress-head">
         <strong id="reg-progress-label">Paso 1 de 4</strong>
         <span class="form-hint" id="reg-progress-pct">25 % completado</span>
       </div>
@@ -45,7 +44,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
     </ol>
   </section>
 
-  <div class="easy-read-only easy-read-box" aria-label="Guía sencilla del registro">
+  <div class="easy-read-only easy-read-box reg-center" aria-label="Guía sencilla del registro">
     <strong>📖 Qué vas a hacer en esta pantalla:</strong>
     <ol>
       <li>Escribe tu nombre, cédula, fecha de nacimiento, celular y crea tu contraseña.</li>
@@ -55,10 +54,10 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
     </ol>
   </div>
 
-  <div id="reg-session-warning" class="alert-box warning mb-2" role="status" hidden></div>
-  <div id="reg-errors" class="error-summary" tabindex="-1" hidden></div>
+  <div id="reg-session-warning" class="alert-box warning mb-2 reg-center" role="status" hidden></div>
+  <div id="reg-errors" class="error-summary reg-center" tabindex="-1" hidden></div>
 
-  <form id="reg-form" class="card" novalidate>
+  <form id="reg-form" class="card reg-center" novalidate>
     <fieldset class="wizard-step" data-step="1">
       <legend class="step-legend">Paso 1 de 4: Tus datos</legend>
       <div class="grid-2">
@@ -178,7 +177,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
     <fieldset class="wizard-step" data-step="3" hidden>
       <legend class="step-legend">Paso 3 de 4: Avisos y contacto de apoyo</legend>
       <fieldset class="plain-group">
-        <legend class="form-label">¿Cómo quieres recibir los recordatorios? (RF-06)</legend>
+        <legend class="form-label">¿Cómo quieres recibir los recordatorios?</legend>
         <div class="grid-auto mt-1">
           <label class="check-card"><input type="checkbox" id="rem-visual" checked /><span class="check-card-body"><strong>Aviso en pantalla</strong><span class="form-hint">Destello y mensaje grande</span></span></label>
           <label class="check-card"><input type="checkbox" id="rem-vibration" checked /><span class="check-card-body"><strong>Vibración</strong><span class="form-hint">En teléfonos compatibles</span></span></label>
@@ -204,7 +203,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
       <div class="alert-box warning mt-2">
         <strong>Tus datos están protegidos:</strong>
         <ul>
-          <li>Solo los ven el profesional y el intérprete de tu cita.</li>
+          <li>El profesional utiliza esta información para preparar tu atención.</li>
           <li>Tú decides qué familiares pueden ver tus indicaciones.</li>
           <li>La IA no diagnostica ni receta: solo ordena y resume; tu médico firma todo.</li>
         </ul>
@@ -222,7 +221,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
     </div>
   </form>
 
-  <section id="reg-done" class="card" hidden>
+  <section id="reg-done" class="card reg-center" hidden>
     <div class="alert-box success mb-2" role="status">
       <strong>✅ Tu cuenta está lista.</strong> Activamos tus apoyos en el menú de accesibilidad.
     </div>
@@ -232,15 +231,25 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
 </BaseLayout>
 
 <style>
+  .reg-center { width: calc(100% - 2.5rem); max-width: none; margin-inline: auto; text-align: center; }
+  .reg-progress-head { justify-content: center; }
   .progress-track { width: 100%; height: 12px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); overflow: hidden; }
   .progress-fill { height: 100%; background: var(--primary); transition: width 0.2s ease; }
-  .step-pills { list-style: none; padding: 0; margin: 0.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .step-pills { list-style: none; padding: 0; margin: 0.75rem 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
   .step-pills li { padding: 0.3rem 0.75rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem; background: var(--surface-alt); border: 1px solid var(--border-subtle); }
   .step-pills li.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
   .wizard-step { border: none; padding: 0; margin: 0; }
   .wizard-step[hidden], #reg-done[hidden], .support-group[hidden], #reg-session-warning[hidden] { display: none; }
-  .step-legend { font-size: 1.25rem; font-weight: 800; margin-bottom: 1rem; }
-  .wizard-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid var(--border-subtle); }
+  .step-legend { display: block; width: 100%; font-size: 1.25rem; font-weight: 800; margin-bottom: 1rem; text-align: center; }
+  .wizard-step .form-label,
+  .wizard-step .form-hint,
+  .wizard-step .form-control { text-align: center; }
+  .wizard-step .flex-wrap { justify-content: center; }
+  .wizard-step .check-card,
+  .wizard-step .support-option,
+  .wizard-step .support-group,
+  .wizard-step .alert-box { text-align: left; }
+  .wizard-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid var(--border-subtle); }
   .dis-list { display: grid; gap: 0.75rem; }
   .support-group { margin: 0.4rem 0 0 2.2rem; padding: 0.6rem 0.9rem; border: 2px solid var(--primary); border-radius: var(--radius); background: var(--surface-alt); display: grid; gap: 0.4rem; }
   .support-group legend { font-weight: 700; font-size: 0.9rem; padding-inline: 0.3rem; }

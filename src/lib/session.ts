@@ -8,6 +8,7 @@ import { professionals } from './data/professionals';
 import { getPatients, getPatient } from './store';
 import { applyAccessibilityState, DEFAULT_A11Y_STATE } from './accessibility';
 import { a11yPatchFromSupports } from './supports';
+import { ensureDemoData } from './data/demo-migration';
 
 export type { Role };
 
@@ -55,6 +56,7 @@ export interface Account {
 }
 
 export function demoAccounts(): Account[] {
+  ensureDemoData();
   return [
     ...professionals.all().map((p) => ({ role: 'profesional' as const, userId: p.id, name: p.name, username: p.registry, detail: p.specialty })),
     ...getPatients().map((p) => ({
@@ -62,7 +64,7 @@ export function demoAccounts(): Account[] {
       userId: p.id,
       name: p.fullName,
       username: p.cedula,
-      detail: `Discapacidad ${p.disabilities.join(' y ')}`,
+      detail: p.disabilities.length ? `Discapacidad ${p.disabilities.join(' y ')}` : 'Sin discapacidad registrada',
     })),
     ...interpreters.all().map((i) => ({ role: 'interprete' as const, userId: i.id, name: i.fullName, username: i.accreditationCode, detail: 'Lengua de Señas Ecuatoriana' })),
   ];
@@ -70,6 +72,7 @@ export function demoAccounts(): Account[] {
 
 export function getSession(): Session | null {
   try {
+    ensureDemoData();
     const raw = window.localStorage.getItem(KEY);
     return raw ? (JSON.parse(raw) as Session) : null;
   } catch {
@@ -79,7 +82,7 @@ export function getSession(): Session | null {
 
 export function authenticate(role: Role, username: string, password: string): Account | { error: string; field: 'username' | 'password' } {
   const account = demoAccounts().find((a) => a.role === role && a.username.toLowerCase() === username.trim().toLowerCase());
-  if (!account) return { error: `No encontramos un ${ROLE_LABELS[role].toLowerCase()} con ese usuario. Revisa el dato o elige una cuenta de prueba.`, field: 'username' };
+  if (!account) return { error: `No encontramos un ${ROLE_LABELS[role].toLowerCase()} con ese usuario. Revisa el dato.`, field: 'username' };
   const customPassword = role === 'paciente' ? getPatient(account.userId)?.password : undefined;
   const expectedPassword = customPassword || DEMO_PASSWORD;
   if (password !== expectedPassword) {
@@ -91,6 +94,14 @@ export function authenticate(role: Role, username: string, password: string): Ac
     };
   }
   return account;
+}
+
+/** Identifica el tipo de cuenta a partir del formato del usuario. */
+export function authenticateByUsername(username: string, password: string): Account | { error: string; field: 'username' | 'password' } {
+  const user = username.trim();
+  if (/^\d{10}$/.test(user)) return authenticate('paciente', user, password);
+  if (/^MSP-\d+$/i.test(user)) return authenticate('profesional', user, password);
+  return { error: 'Escribe tu cédula de 10 números o tu registro profesional con el formato MSP- seguido de números.', field: 'username' };
 }
 
 export function startSession(account: Pick<Account, 'role' | 'userId' | 'name'>): Session {

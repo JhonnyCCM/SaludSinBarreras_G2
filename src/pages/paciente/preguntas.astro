@@ -4,7 +4,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
 <BaseLayout title="Mis preguntas" section="paciente" description="Preguntas del paciente por texto, voz o señas para su consulta (RF-04, FORM-03).">
   <section class="card mb-3">
-    <span class="badge badge-info mb-1">T4-U1 · RF-04 · FORM-03</span>
     <h1>Mis preguntas para la consulta</h1>
     <p class="form-hint" style="margin: 0;">Escríbelas, díctalas o grábalas en señas. Tu médico las verá ordenadas antes y durante la consulta.</p>
   </section>
@@ -39,7 +38,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         <button type="button" class="btn btn-secondary" id="q-record" aria-pressed="false">⏺ Grabar (máx. 20 s)</button>
         <span id="q-record-status" class="form-hint" role="status"></span>
       </div>
-      <p class="form-hint">El intérprete verá tu grabación y la traducirá para el médico.</p>
+      <p class="form-hint">La grabación solo se previsualiza en este dispositivo y no se traduce ni se envía. Escribe un resumen para que el profesional pueda leer tu pregunta.</p>
     </div>
 
     <button type="submit" class="btn btn-primary mt-2">Guardar pregunta</button>
@@ -88,7 +87,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       const m = mode();
       document.getElementById('q-sign-group')!.hidden = m !== 'señas';
       document.getElementById('q-dictate')!.hidden = m !== 'voz';
-      document.getElementById('q-text-label')!.textContent = m === 'señas' ? 'Resumen breve (opcional)' : 'Tu pregunta *';
+      document.getElementById('q-text-label')!.textContent = m === 'señas' ? 'Describe tu pregunta por escrito *' : 'Tu pregunta *';
     }
     form.querySelectorAll('input[name="q-mode"]').forEach((r) => r.addEventListener('change', syncMode));
 
@@ -183,14 +182,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         form,
         [
           { id: 'q-apt', label: 'Consulta', check: (v) => (v ? null : 'Primero reserva una cita.') },
-          m === 'señas'
-            ? { id: 'q-record', label: 'Grabación en señas', check: () => (signSeconds ? null : 'Graba tu pregunta en señas antes de guardarla.') }
-            : { id: 'q-text', label: 'Tu pregunta', check: (v) => (v.trim().length >= 5 ? null : 'Escribe o dicta tu pregunta (al menos 5 letras).') },
+          ...(m === 'señas' ? [{ id: 'q-record', label: 'Grabación en señas', check: () => (signSeconds ? null : 'Graba tu pregunta en señas antes de guardarla.') }] : []),
+          { id: 'q-text', label: 'Tu pregunta', check: (v) => (v.trim().length >= 5 ? null : 'Escribe o dicta tu pregunta (al menos 5 letras).') },
         ],
         summary
       );
       if (!ok) return;
-      const text = m === 'señas' ? valueOf('q-text') || `Pregunta grabada en señas (${signSeconds} s)` : valueOf('q-text');
+      const text = valueOf('q-text');
       addQuestion(aptSel.value, text, m);
       form.reset();
       aptSel.value = aptSel.options[aptSel.selectedIndex]?.value ?? aptSel.value;

@@ -1,61 +1,110 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import DemoAccess from '../components/DemoAccess.astro';
 ---
 
-<BaseLayout title="Inicio" description="SaludSinBarreras: telemedicina accesible para pacientes con discapacidad, profesionales de salud e intérpretes de señas.">
-  <section class="hero card mb-3">
-    <div>
-      <h1>Telemedicina sin barreras de comunicación</h1>
-      <p>
-        Consultas médicas por video para personas con discapacidad visual, auditiva, motriz, cognitiva o del habla,
-        con subtítulos, intérprete de Lengua de Señas Ecuatoriana, lectura en voz alta y lectura fácil.
-      </p>
-      <div class="flex-wrap" id="hero-guest-actions">
-        <a href="#quick-access-title" class="btn btn-primary">Entrar con un perfil preparado</a>
-        <a href="/login#login-form" class="btn btn-secondary">Usar mi usuario y contraseña</a>
-        <a href="/paciente/registro" class="btn btn-secondary">Crear una cuenta nueva</a>
+<BaseLayout title="Inicio" description="SaludSinBarreras: telemedicina accesible para pacientes con discapacidad y profesionales de salud.">
+  <section class="home-hero" aria-labelledby="home-title">
+    <div class="home-hero-copy">
+      <span class="home-eyebrow">Atención accesible · A tu ritmo</span>
+      <h1 id="home-title">Cuidar tu salud empieza por entendernos.</h1>
+      <p>Un espacio de atención a distancia con apoyos para comunicarte de la forma que mejor se adapte a ti.</p>
+      <div class="flex-wrap home-actions" id="hero-guest-actions">
+        <a href="/login" class="btn btn-primary">Iniciar sesión</a>
+        <a href="/paciente/registro" class="btn btn-secondary">Crear cuenta de paciente</a>
       </div>
-      <div class="flex-wrap" id="hero-session-actions" hidden>
+      <div class="flex-wrap home-actions" id="hero-session-actions" hidden>
         <a id="hero-panel-link" href="/paciente" class="btn btn-primary">Ir a mi panel</a>
       </div>
+      <a class="home-text-link" href="#especialidades">Conoce nuestras especialidades <span aria-hidden="true">↓</span></a>
     </div>
-    <p id="agent-status" class="agent-status" role="status">Comprobando el agente de IA…</p>
+    <aside class="home-hero-aside" aria-label="Apoyos para tu atención">
+      <span class="home-symbol" aria-hidden="true">✳</span>
+      <p class="home-aside-label">Atención pensada para ti</p>
+      <h2>Tu manera de comunicarte importa.</h2>
+      <ul>
+        <li><span aria-hidden="true">✓</span> Subtítulos y transcripción</li>
+        <li><span aria-hidden="true">✓</span> Apoyos para lengua de señas</li>
+        <li><span aria-hidden="true">✓</span> Lectura en voz alta y ajustes visuales</li>
+      </ul>
+    </aside>
+    <p id="agent-status" class="agent-status" role="status" hidden>Comprobando el agente de IA…</p>
   </section>
 
-  <DemoAccess />
+  <section class="home-section" id="especialidades" aria-labelledby="specialties-title">
+    <div class="home-section-heading">
+      <div><span class="home-eyebrow">Encuentra la atención que necesitas</span><h2 id="specialties-title">Nuestras especialidades</h2></div>
+      <p>Conoce las áreas disponibles en esta demostración y elige un profesional al reservar tu cita.</p>
+    </div>
+    <div class="home-grid home-specialties">
+      <article class="home-card"><span class="home-card-icon" aria-hidden="true">✚</span><h3>Medicina general</h3><p>Un primer espacio para conversar sobre síntomas, inquietudes y controles generales de salud.</p><span class="home-card-note">Atención general</span></article>
+      <article class="home-card"><span class="home-card-icon" aria-hidden="true">♡</span><h3>Psicología</h3><p>Un espacio de escucha y orientación para hablar sobre bienestar emocional y dificultades cotidianas.</p><span class="home-card-note">Bienestar emocional</span></article>
+      <article class="home-card"><span class="home-card-icon" aria-hidden="true">✧</span><h3>Pediatría</h3><p>Atención y seguimiento de la salud infantil con la participación de su familia o persona cuidadora.</p><span class="home-card-note">Salud infantil</span></article>
+    </div>
+  </section>
 
-  <section class="easy-read-only easy-read-box" aria-label="Guía en lectura fácil">
-    <strong>📖 Cómo usar SaludSinBarreras en 3 pasos fáciles:</strong>
-    <ol>
-      <li>📝 <strong>Paso 1:</strong> Elige tu perfil preparado. Tus apoyos se activan solos.</li>
-      <li>📅 <strong>Paso 2:</strong> Pide una cita con tu médico en el día y la hora que prefieras.</li>
-      <li>🎥 <strong>Paso 3:</strong> Entra a tu videollamada con subtítulos, intérprete de señas o lectura en voz alta.</li>
+  <section class="home-section home-steps-section" aria-labelledby="steps-title" hidden>
+    <div class="home-section-heading"><div><span class="home-eyebrow">Un paso a la vez</span><h2 id="steps-title">Así funciona tu atención</h2></div><p>Alba puede guiarte en cada pantalla si necesitas ayuda.</p></div>
+    <ol class="home-steps">
+      <li><span aria-hidden="true">01</span><h3>Entra o crea tu cuenta</h3><p>Inicia sesión y revisa tus apoyos de accesibilidad.</p></li>
+      <li><span aria-hidden="true">02</span><h3>Reserva una cita</h3><p>Selecciona un profesional y un horario disponible.</p></li>
+      <li><span aria-hidden="true">03</span><h3>Prepárate para la consulta</h3><p>Escribe tus preguntas y comprueba tu cámara y micrófono.</p></li>
     </ol>
   </section>
 
+  <section class="home-section home-support" aria-labelledby="support-title">
+    <div><span class="home-eyebrow">Tu experiencia, tus ajustes</span><h2 id="support-title">La accesibilidad te acompaña</h2><p>Elige el tamaño del texto, el contraste, la lectura en voz alta y otros apoyos desde el menú de accesibilidad. Puedes cambiarlos cuando quieras.</p><a href="/ayuda#menu" class="home-text-link">Cómo usar el menú de accesibilidad <span aria-hidden="true">→</span></a></div>
+    <div class="home-guide-callout"><span aria-hidden="true">✦</span><h3>¿No sabes por dónde empezar?</h3><p>Alba te muestra opciones y pasos para usar cada pantalla.</p><a href="#care-guide" class="btn btn-secondary">Conocer a Alba</a></div>
+  </section>
 
-
-  <section class="grid-auto" aria-label="Cómo está construido">
-    <article class="card">
-      <h3>♿ Menú de accesibilidad (F3)</h3>
-      <p>15 opciones por categoría: tamaño de texto, contraste, interlineado, espaciado, subtítulos, ventana del intérprete, atajos Alt+Shift y más.</p>
-    </article>
-    <article class="card">
-      <h3>📝 Formularios accesibles (F4)</h3>
-      <p>Errores explicados junto al campo, revisión antes de enviar, aviso de tiempo de sesión, borradores automáticos e inicio de sesión sin captcha.</p>
-    </article>
-    <article class="card">
-      <h3>🦀 Agente IA en Rust</h3>
-      <p>No conversa: ordena preguntas, resume indicaciones para firmar y convierte lo que se dice en glosas de señas y texto para lector de pantalla en tiempo real.</p>
-    </article>
+  <section class="home-notice" aria-label="Sobre esta demostración" hidden>
+    <strong>Sobre esta demostración</strong>
+    <p>Este proyecto es un prototipo de telemedicina. Las glosas son un apoyo textual y no constituyen una traducción completa de lengua de señas.</p>
   </section>
 </BaseLayout>
 
-<style is:global>
-  .hero { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: flex-start; }
-  .hero > div { max-width: 70ch; }
+<style>
+  .home-hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(250px, .7fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; padding: clamp(1.5rem, 5vw, 4rem); margin: .5rem 0 4rem; border-radius: 24px; background: var(--surface-alt); border: 1px solid var(--border-subtle); }
+  .home-hero h1 { font-size: clamp(2.2rem, 5vw, 4.3rem); line-height: 1.07; letter-spacing: -.035em; max-width: 16ch; margin: .8rem 0 1.15rem; }
+  .home-hero-copy > p { max-width: 54ch; font-size: 1.1rem; color: var(--text-muted); }
+  .home-eyebrow { color: var(--primary); font-weight: 800; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; }
+  .home-actions { margin: 1.6rem 0 1rem; }
+  .home-text-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-weight: 700; }
+  .home-hero-aside, .home-guide-callout { padding: 1.6rem; background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 18px; }
+  .home-hero-aside h2 { font-size: 1.55rem; max-width: 17ch; }
+  .home-symbol, .home-card-icon, .home-guide-callout > span { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; background: var(--surface-alt); color: var(--primary); font-size: 1.6rem; font-weight: 800; }
+  .home-aside-label { color: var(--text-muted); font-size: .85rem; font-weight: 700; margin: 1rem 0 .5rem; }
+  .home-hero-aside ul { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: .8rem; }
+  .home-hero-aside li { display: flex; gap: .6rem; }
+  .home-hero-aside li span { color: var(--primary); font-weight: 800; }
+  .home-section { margin-block: 4rem; }
+  .home-section-heading { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+  .home-section-heading h2, .home-support h2 { font-size: clamp(1.8rem, 3vw, 2.7rem); letter-spacing: -.025em; margin: .45rem 0 0; }
+  .home-section-heading > p { max-width: 44ch; color: var(--text-muted); margin: 0; }
+  .home-grid, .home-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .home-card { display: flex; flex-direction: column; align-items: flex-start; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 16px; }
+  .home-card h3 { font-size: 1.25rem; margin: 1.25rem 0 .3rem; }
+  .home-card p, .home-steps p { color: var(--text-muted); }
+  .home-card-note { margin-top: auto; padding-top: .5rem; color: var(--primary); font-size: .88rem; font-weight: 700; }
+  .home-steps { list-style: none; padding: 0; margin: 0; }
+  .home-steps li { border-top: 2px solid var(--primary); padding: 1.1rem .5rem 0 0; }
+  .home-steps li > span { color: var(--primary); font-weight: 800; font-size: .9rem; }
+  .home-steps h3 { font-size: 1.15rem; margin: .8rem 0 .4rem; }
+  .home-support { display: grid; grid-template-columns: 1fr minmax(250px, .65fr); align-items: center; gap: 2rem; padding: clamp(1.5rem, 4vw, 3rem); background: var(--surface-alt); border: 1px solid var(--border-subtle); border-radius: 20px; }
+  .home-support > div:first-child p { max-width: 57ch; color: var(--text-muted); }
+  .home-guide-callout h3 { margin: 1rem 0 .5rem; }
+  .home-guide-callout p { color: var(--text-muted); }
+  .home-notice { padding: 1rem 1.25rem; margin-bottom: 2rem; border-left: 4px solid var(--primary); background: var(--surface-alt); }
+  .home-notice p { margin: .35rem 0 0; color: var(--text-muted); }
   .agent-status { padding: 0.5rem 0.9rem; border-radius: var(--radius); border: 2px solid var(--border-subtle); font-weight: 700; margin: 0; }
+  @media (max-width: 760px) {
+    .home-hero, .home-support { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+    .home-hero-aside, .home-guide-callout, .home-card { min-width: 0; padding: 16px; }
+    .home-grid, .home-steps { grid-template-columns: 1fr; }
+    .home-hero h1 { font-size: clamp(1.7rem, 8vw, 2.5rem); }
+    .home-section-heading h2, .home-support h2 { font-size: 1.5rem; }
+    .home-hero { margin-bottom: 2.5rem; }
+    .home-section { margin-block: 2.5rem; }
+  }
 </style>
 
 <script>

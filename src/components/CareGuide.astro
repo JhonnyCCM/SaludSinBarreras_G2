@@ -1,50 +1,169 @@
-<section id="care-guide" class="card mb-3" aria-labelledby="care-guide-title">
-  <div class="flex-wrap">
-    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--primary)"/><circle cx="32" cy="25" r="13" fill="var(--surface)"/><path d="M12 54c2-21 38-21 40 0" fill="var(--surface)"/><circle cx="27" cy="24" r="2"/><circle cx="37" cy="24" r="2"/><path d="M26 30q6 6 12 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-    <div><h2 id="care-guide-title">Alba, tu guía de atención</h2><p id="care-guide-intro">Te acompaño paso a paso. Elige una tarea o consulta la ayuda de esta pantalla.</p></div>
+<a href="#care-guide" class="alba-fab" id="alba-fab" aria-label="Ir a Alba, guía de atención" hidden={Astro.props.hidden}>
+  <span class="alba-fab-icon" aria-hidden="true">✦</span>
+  <span class="alba-fab-label">Alba</span>
+</a>
+<section id="care-guide" class="card mb-3" aria-labelledby="care-guide-title" tabindex="-1" hidden={Astro.props.hidden}>
+  <div class="guide-chat">
+    <svg class="guide-avatar" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--primary)"/><circle cx="32" cy="25" r="13" fill="var(--surface)"/><path d="M12 54c2-21 38-21 40 0" fill="var(--surface)"/><circle cx="27" cy="24" r="2"/><circle cx="37" cy="24" r="2"/><path d="M26 30q6 6 12 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    <div class="guide-bubble">
+      <span class="guide-label">Estoy aquí para ayudarte</span>
+      <h2 id="care-guide-title">Hola, soy Alba</h2>
+      <p id="care-guide-intro">Te acompaño paso a paso. Elige una tarea o consulta la ayuda de esta pantalla.</p>
+      <div class="guide-content">
+        <div><h3>¿Qué quieres hacer?</h3><div id="care-guide-tasks" class="guide-tasks"></div></div>
+        <details id="care-guide-help">
+          <summary class="touch-target">Ver pasos de esta pantalla</summary>
+          <ol id="care-guide-steps"></ol>
+          <div class="flex-wrap"><button type="button" id="care-guide-read" class="btn btn-secondary">🔊 Escuchar los pasos</button><button type="button" id="care-guide-stop" class="btn btn-secondary">Detener voz</button></div>
+          <p id="care-guide-status" role="status"></p>
+        </details>
+      </div>
+      <p class="guide-footnote">Alba te orienta para usar la página. Si tienes dudas sobre tu salud, consúltalas con tu profesional.</p>
+    </div>
   </div>
-  <details id="care-guide-help">
-    <summary class="touch-target">Ver pasos de esta pantalla</summary>
-    <ol id="care-guide-steps"></ol>
-    <button type="button" id="care-guide-read" class="btn btn-secondary">Escuchar los pasos</button>
-    <button type="button" id="care-guide-stop" class="btn btn-secondary">Detener voz</button>
-    <p id="care-guide-status" role="status"></p>
-  </details>
-  <div id="care-guide-tasks" class="flex-wrap mt-2"></div>
-  <p class="form-hint">Guía automática de tareas. Los borradores clínicos de IA requieren revisión del profesional.</p>
 </section>
+<style>
+  .alba-fab {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 1190;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    padding: 0.7rem 1.1rem;
+    min-height: 52px;
+    min-width: 52px;
+    background: var(--surface);
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .alba-fab-icon { font-size: 1.25rem; line-height: 1; }
+  @media (max-width: 520px) {
+    .alba-fab { padding: 0.7rem; }
+    .alba-fab-label { display: none; }
+  }
+  #care-guide { padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--border-subtle); border-radius: 18px; background: var(--surface); scroll-margin-top: 1rem; }
+  .guide-chat { display: flex; align-items: flex-start; gap: 0.9rem; }
+  .guide-avatar { flex: none; margin-top: 0.35rem; }
+  .guide-bubble {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding: 1rem 1.15rem 1.05rem;
+    border: 2px solid var(--primary);
+    border-radius: 4px 18px 18px 18px;
+    background: var(--surface-alt);
+  }
+  .guide-bubble::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    top: 22px;
+    border-width: 8px 12px 8px 0;
+    border-style: solid;
+    border-color: transparent var(--primary) transparent transparent;
+  }
+  .guide-bubble::after {
+    content: "";
+    position: absolute;
+    left: -8px;
+    top: 24px;
+    border-width: 6px 10px 6px 0;
+    border-style: solid;
+    border-color: transparent var(--surface-alt) transparent transparent;
+  }
+  .guide-label { color: var(--primary); font-size: .82rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .guide-bubble h2 { margin: .25rem 0; }
+  .guide-bubble > p { margin: 0; color: var(--text-muted); }
+  .guide-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; margin-top: 1.5rem; }
+  .guide-content h3 { font-size: 1rem; margin: 0 0 .75rem; }
+  .guide-tasks { display: flex; flex-wrap: wrap; gap: .5rem; }
+  #care-guide-help { padding: .1rem 1rem .5rem; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--surface-alt); }
+  #care-guide-help summary { cursor: pointer; display: list-item; padding-block: .7rem; font-weight: 700; }
+  #care-guide-steps { padding-left: 1.5rem; }
+  #care-guide-steps li { margin-block: .5rem; }
+  #care-guide-status:empty { display: none; }
+  .guide-footnote { color: var(--text-muted); font-size: .88rem; margin: 1.25rem 0 0; }
+  @media (max-width: 700px) {
+    #care-guide { padding: 20px; }
+    .guide-chat { flex-direction: column; align-items: center; }
+    .guide-avatar { margin-top: 0; }
+    .guide-bubble { border-radius: 18px; width: 100%; }
+    .guide-bubble::before { left: 50%; top: -12px; transform: translateX(-50%); border-width: 0 8px 12px 8px; border-color: transparent transparent var(--primary) transparent; }
+    .guide-bubble::after { left: 50%; top: -8px; transform: translateX(-50%); border-width: 0 6px 10px 6px; border-color: transparent transparent var(--surface-alt) transparent; }
+    .guide-content { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
 <script>
   import { getSession } from '../lib/session';
   import { getPatient, DISABILITY_LABELS } from '../lib/store';
   import { ofPatient, isActive } from '../lib/data/appointments';
   import { isoDate, onDataChange } from '../lib/data/db';
   import { speakLongText, stopSpeaking } from '../lib/accessibility';
+
+  const albaFab = document.getElementById('alba-fab') as HTMLAnchorElement | null;
+  const careGuide = document.getElementById('care-guide');
+  if (albaFab && careGuide && !careGuide.hidden) {
+    const hideNearAlba = new IntersectionObserver(([entry]) => {
+      albaFab.hidden = entry.isIntersecting;
+    }, { threshold: 0.05 });
+    hideNearAlba.observe(careGuide);
+    albaFab.addEventListener('click', () => {
+      careGuide.focus({ preventScroll: true });
+    });
+  }
+
   const path = location.pathname.replace(/\/$/, '') || '/';
   const guides: Record<string, string[]> = {
+    '/': ['Conoce las especialidades disponibles en esta página.', 'Inicia sesión o crea tu cuenta de paciente.', 'Si necesitas ayuda, usa mis accesos o visita la página de Ayuda.'],
+    '/login': ['Escribe tu cédula si eres paciente o tu registro MSP si eres profesional.', 'Escribe tu contraseña.', 'Pulsa Entrar: abriremos el panel de tu cuenta.'],
     '/paciente/registro': ['Completa tus datos y pulsa Siguiente.', 'Marca tus discapacidades. Puedes indicar la condición específica y el porcentaje si lo conoces.', 'Elige apoyos y avisos; revisa los datos antes de crear tu cuenta.'],
     '/paciente/perfil': ['Marca tus categorías y actualiza su información.', 'Elige los apoyos que te ayudan. No necesitas informar un porcentaje.', 'Pulsa Guardar ficha para aplicar los cambios.'],
-    '/paciente/reservar': ['Elige un profesional y el tipo de consulta.', 'Escoge una fecha y una hora disponible.', 'Escribe el motivo, revisa y confirma tu reserva.'],
+    '/paciente/reservar': ['Elige un profesional; el tipo de consulta se adapta a tus apoyos.', 'Escoge una fecha y una hora disponible.', 'Escribe el motivo, revisa y confirma tu reserva.'],
     '/paciente/preguntas': ['Elige la cita.', 'Escribe tu pregunta o usa voz o video si tu navegador lo permite.', 'Guarda tus preguntas para revisarlas con el profesional.'],
-    '/paciente/sala': ['Comprueba tu cámara, micrófono y conexión.', 'Activa tus subtítulos, transcripción o intérprete.', 'Pide la palabra para intervenir.'],
+    '/paciente/sala': ['Comprueba tu cámara, micrófono y conexión.', 'Activa los subtítulos, la transcripción o las glosas que necesites.', 'Pide la palabra para intervenir.'],
     '/paciente/indicaciones': ['Selecciona tu consulta.', 'Lee o escucha las indicaciones firmadas.', 'Revisa tus medicamentos y el próximo control.'],
     '/paciente/recordatorios': ['Revisa los medicamentos de hoy.', 'Marca una toma solamente cuando la hayas realizado.', 'Consulta tus indicaciones si tienes dudas.'],
-    '/profesional': ['Revisa las citas del día.', 'Abre la ficha para conocer los apoyos del paciente.', 'Confirma la cita y solicita intérprete cuando corresponda.'],
+    '/profesional': ['Revisa las citas del día.', 'Abre la ficha para conocer los apoyos del paciente.', 'Confirma la cita y entra a la consulta.'],
+    '/profesional/horario': ['Revisa tus horarios disponibles.', 'Publica un horario y confirma las horas de inicio y fin.', 'Ajusta las duraciones de consulta si lo necesitas.'],
+    '/profesional/consulta': ['Revisa la cita y los apoyos del paciente.', 'Comprueba cámara y micrófono antes de entrar.', 'Usa las herramientas de la sala para comunicarte.'],
+    '/profesional/resumen': ['Selecciona la consulta.', 'Revisa el borrador de indicaciones y corrige lo necesario.', 'Firma el resumen cuando esté listo.'],
+    '/profesional/receta': ['Selecciona la consulta y añade los medicamentos.', 'Revisa dosis y horarios.', 'Confirma la receta para generar los recordatorios.'],
+    '/profesional/historia': ['Elige un paciente.', 'Revisa su historia y sus permisos.', 'Registra la atención cuando corresponda.'],
+    '/profesional/seguimiento': ['Selecciona un paciente.', 'Revisa el seguimiento y los recordatorios disponibles.'],
     '/interprete': ['Revisa tus solicitudes.', 'Consulta el contexto mínimo y acepta si estás disponible.', 'Prepara el glosario y entra a la sesión.'],
+    '/interprete/acreditacion': ['Revisa tus datos de acreditación.', 'Actualiza tu información y disponibilidad cuando corresponda.'],
+    '/interprete/sesion': ['Comprueba tu cámara y encuadre.', 'Entra a la sesión y revisa el contexto disponible.', 'Registra incidencias si las hay y cierra la atención al terminar.'],
+    '/ayuda': ['Elige el tema que necesitas en la lista de ayuda.', 'Consulta los pasos o atajos disponibles.'],
   };
   const steps = guides[path] ?? ['Revisa la información de esta pantalla.', 'Completa la tarea usando los controles con etiqueta.', 'Usa Ayuda o el menú de accesibilidad si necesitas apoyo.'];
   const list = document.getElementById('care-guide-steps')!;
   steps.forEach((text) => { const li = document.createElement('li'); li.textContent = text; list.append(li); });
   document.getElementById('care-guide-read')!.addEventListener('click', () => {
-    document.getElementById('care-guide-status')!.textContent = 'speechSynthesis' in window ? 'Leyendo los pasos. Puedes detener la voz.' : 'Tu navegador no ofrece voz. Los pasos están disponibles en texto.';
-    if ('speechSynthesis' in window) speakLongText(steps.join('. '));
+    const started = speakLongText(steps.join(' '));
+    document.getElementById('care-guide-status')!.textContent = started ? 'Leyendo los pasos. Puedes detener la voz.' : 'No se pudo iniciar la voz. Puedes leer los pasos en pantalla.';
   });
   document.getElementById('care-guide-stop')!.addEventListener('click', () => { stopSpeaking(); document.getElementById('care-guide-status')!.textContent = 'Voz detenida.'; });
+  document.getElementById('care-guide-help')!.addEventListener('toggle', (event) => {
+    if (!(event.currentTarget as HTMLDetailsElement).open) {
+      stopSpeaking();
+      document.getElementById('care-guide-status')!.textContent = '';
+    }
+  });
+  window.addEventListener('pagehide', stopSpeaking);
+  let openedForCognitiveSupport = false;
   function renderTasks() {
     const s = getSession();
     const p = s?.role === 'paciente' ? getPatient(s.userId) : undefined;
     const tasks: Array<[string, string]> = [];
     if (p) {
-      document.getElementById('care-guide-intro')!.textContent = `Apoyos para ${p.disabilities.map((d) => DISABILITY_LABELS[d]).join(', ')}. Tú decides cuáles usar.`;
+      const categories = p.disabilities.map((d) => DISABILITY_LABELS[d]).join(', ');
+      document.getElementById('care-guide-intro')!.textContent = categories ? `Tus apoyos están preparados para: ${categories}. Puedes cambiarlos cuando quieras.` : 'Estoy aquí para ayudarte a preparar y seguir tu atención.';
       const next = ofPatient(p.id).find((a) => isActive(a) && a.date >= isoDate(0));
       if (next) {
         const query = `?cita=${encodeURIComponent(next.id)}`;
@@ -53,15 +172,21 @@
       } else tasks.push(['1. Reservar mi cita', '/paciente/reservar']);
       tasks.push(['Mis indicaciones', '/paciente/indicaciones'], ['Mis medicamentos', '/paciente/recordatorios'], ['Actualizar mis apoyos', '/paciente/perfil']);
       if (p.disabilities.includes('habla') || p.disabilities.includes('auditiva')) tasks.push(['Comunicarme por texto o señas', '/paciente/preguntas']);
-      if (p.disabilities.includes('cognitiva')) (document.getElementById('care-guide-help') as HTMLDetailsElement).open = true;
-    } else if (s?.role === 'profesional') tasks.push(['Revisar agenda y fichas', '/profesional'], ['Firmar indicaciones', '/profesional/resumen']);
-    else if (s?.role === 'interprete') tasks.push(['Revisar solicitudes', '/interprete'], ['Mi acreditación', '/interprete/acreditacion']);
-    else tasks.push(['Crear mi cuenta', '/paciente/registro'], ['Entrar', '/login']);
+      if (p.disabilities.includes('cognitiva') && !openedForCognitiveSupport) {
+        (document.getElementById('care-guide-help') as HTMLDetailsElement).open = true;
+        openedForCognitiveSupport = true;
+      }
+    } else if (s?.role === 'profesional') { document.getElementById('care-guide-intro')!.textContent = 'Te ayudo a revisar la agenda y preparar la atención.'; tasks.push(['Revisar agenda y fichas', '/profesional'], ['Firmar indicaciones', '/profesional/resumen']); }
+    else if (s?.role === 'interprete') { document.getElementById('care-guide-intro')!.textContent = 'Te ayudo a revisar tus solicitudes y preparar la sesión.'; tasks.push(['Revisar solicitudes', '/interprete'], ['Mi acreditación', '/interprete/acreditacion']); }
+    else { document.getElementById('care-guide-intro')!.textContent = 'Te acompaño paso a paso. Elige una tarea o consulta la ayuda de esta pantalla.'; tasks.push(['Iniciar sesión', '/login'], ['Crear mi cuenta', '/paciente/registro']); }
     const box = document.getElementById('care-guide-tasks')!;
+    const signature = JSON.stringify(tasks);
+    if (box.dataset.tasks === signature) return;
     const focusedHref = box.contains(document.activeElement) ? (document.activeElement as HTMLAnchorElement).getAttribute('href') : null;
     box.replaceChildren();
-    tasks.forEach(([label, href]) => { const a = document.createElement('a'); a.className = 'btn btn-secondary'; a.textContent = label; a.href = href; box.append(a); });
-    if (focusedHref) box.querySelector<HTMLElement>(`a[href="${CSS.escape(focusedHref)}"]`)?.focus();
+    box.dataset.tasks = signature;
+    tasks.forEach(([label, href], i) => { const a = document.createElement('a'); a.className = `btn ${i === 0 ? 'btn-primary' : 'btn-secondary'}`; a.textContent = label; a.href = href; box.append(a); });
+    if (focusedHref) (Array.from(box.querySelectorAll<HTMLAnchorElement>('a')).find((a) => a.getAttribute('href') === focusedHref) ?? document.querySelector<HTMLElement>('#care-guide-help summary'))?.focus();
   }
   renderTasks();
   onDataChange(renderTasks);

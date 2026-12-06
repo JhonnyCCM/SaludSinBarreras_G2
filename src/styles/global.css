@@ -1,14 +1,23 @@
+/* Open Sans, usada en el portal IESS. Archivo local: SIL Open Font License. */
+@font-face {
+  font-family: 'Open Sans';
+  src: url('/fonts/open-sans-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+}
+
 :root {
   --a11y-font-scale: 1;
-  --bg: #f4f7fb;
+  --bg: #f3f6fa;
   --surface: #ffffff;
-  --surface-alt: #eaf1f8;
+  --surface-alt: #e8f1f9;
   --text: #111827;
   --text-muted: #334155;
-  --primary: #0b4f6c;
-  --primary-hover: #07394f;
+  --primary: #00549b;
+  --primary-hover: #003d72;
   --primary-text: #ffffff;
-  --secondary: #1e3a8a;
+  --secondary: #004b8c;
   --border: #64748b;
   --border-subtle: #cbd5e1;
   --focus-color: #b45309;
@@ -76,7 +85,7 @@ html[data-contrast="high"] {
 
 body {
   margin: 0;
-  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+  font-family: 'Open Sans', 'Segoe UI', system-ui, Arial, sans-serif;
   background-color: var(--bg);
   color: var(--text);
   line-height: var(--a11y-line-height, 1.4);
@@ -263,6 +272,7 @@ p, li, td, th, label, span {
 .site-header {
   background: var(--surface);
   border-bottom: 2px solid var(--border-subtle);
+  border-top: 5px solid var(--primary);
 }
 
 .brand-bar {
@@ -281,21 +291,25 @@ p, li, td, th, label, span {
   text-decoration: none;
   color: var(--text);
   min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
 }
 
-.brand-badge {
+.brand-logo > span:last-child { min-width: 0; }
+
+.brand-iess {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: var(--primary);
-  color: var(--primary-text);
-  font-weight: 800;
-  font-size: 1.15rem;
+  width: 115px;
+  min-height: 56px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #003d72;
   flex-shrink: 0;
 }
+
+.brand-iess img { display: block; width: 100%; height: auto; }
 
 .brand-title {
   font-size: 1.25rem;
@@ -317,12 +331,13 @@ p, li, td, th, label, span {
 }
 
 @media (max-width: 720px) {
+  .brand-iess { width: 88px; min-height: 48px; }
   .brand-bar {
     padding-block: 0.55rem;
     gap: 0.6rem;
   }
   .brand-subtitle {
-    display: none;
+    display: block;
   }
   .main-nav {
     padding-bottom: 0.6rem;
@@ -377,6 +392,10 @@ p, li, td, th, label, span {
   background: var(--primary);
   color: var(--primary-text);
   border-color: var(--primary);
+}
+
+html[data-contrast="high"] a.btn-primary {
+  color: var(--primary-text);
 }
 
 .btn-primary:hover {

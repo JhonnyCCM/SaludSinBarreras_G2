@@ -29,7 +29,17 @@ function readEnv(key: string): string {
 
 /** URL del agente Rust no conversacional (backend/agente-ia). */
 export function agentBaseUrl(): string {
-  return (readEnv('PUBLIC_AGENTE_URL') || 'http://127.0.0.1:8787').replace(/\/$/, '');
+  const configured = readEnv('PUBLIC_AGENTE_URL');
+  if (typeof window !== 'undefined') {
+    const hostname = window.location.hostname;
+    const isLocal = ['localhost', '127.0.0.1', '[::1]', '::1'].includes(hostname);
+    // Una dirección loopback configurada en el frontend pertenece al dispositivo remoto,
+    // así que se usa el proxy del servidor para llegar al agente de esta computadora.
+    if (!isLocal && (!configured || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?\/?$/i.test(configured))) {
+      return window.location.origin;
+    }
+  }
+  return (configured || 'http://127.0.0.1:8787').replace(/\/$/, '');
 }
 
 const TASK_PATHS: Record<AITaskType, string> = {
@@ -121,15 +131,15 @@ function runDeterministicAccessibility(
     supports.add('Subtítulos automáticos en tiempo real activos al entrar a sala (RF-03).');
   }
   if (needsLsec) {
-    supports.add('Intérprete de Lengua de Señas Ecuatoriana (LSEc) en ventana fija y prioritaria (F3 · WCAG 1.2.6).');
-    checklist.add('Hablar de frente a la cámara, ritmo pausado y respetando turnos con el intérprete.');
+    supports.add('Glosas y pictogramas automáticos como apoyo visual; no son traducción completa de lengua de señas.');
+    checklist.add('Hablar de frente a la cámara, con ritmo pausado y confirmar la comprensión del paciente.');
     interpreterBriefing.push(
-      `Paciente ${input.patientName} requiere interpretación LSEc continua.`,
-      'Mantener cámara con iluminación frontal, fondo liso y manos visibles en todo momento.',
+      `Paciente ${input.patientName} puede utilizar glosas y subtítulos como apoyo visual.`,
+      'Mantener cámara con iluminación frontal y confirmar la comprensión.',
       `Tecnologías reportadas: ${input.assistiveTech.join(', ') || 'Lengua de Señas Ecuatoriana (LSEc)'}.`
     );
   } else {
-    interpreterBriefing.push('No requiere intérprete LSEc para esta ficha; mantener canal de respaldo disponible.');
+    interpreterBriefing.push('Mantener las opciones de comunicación disponibles para el paciente.');
   }
 
   if (hasVisual) {
@@ -170,7 +180,7 @@ function runDeterministicAccessibility(
       ? 'Conectividad baja reportada: activar modo de ahorro de ancho de banda manteniendo prioridad en subtítulos y audio.'
       : input.connectivity === 'media'
         ? 'Conectividad media: habilitar video estándar adaptativo y respaldo de subtítulos sincrónicos.'
-        : 'Conectividad alta: calidad HD habilitada para video de consulta e intérprete LSEc.';
+        : 'Conectividad alta: habilitar video de consulta y apoyos visuales según la disponibilidad de la red.';
 
   const contrast: 'standard' | 'high' = input.communicationPreferences.highContrast
     ? 'high'

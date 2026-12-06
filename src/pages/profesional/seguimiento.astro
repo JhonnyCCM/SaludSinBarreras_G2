@@ -4,7 +4,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
 <BaseLayout title="Seguimiento" section="profesional" description="Cumplimiento del tratamiento y cita de control (RF-17).">
   <section class="card mb-3">
-    <span class="badge badge-info mb-1">T10-U2 · RF-17</span>
     <h1>Seguimiento del tratamiento</h1>
     <label class="form-label" for="fu-patient">Paciente</label>
     <select id="fu-patient" class="form-control"></select>
@@ -69,7 +68,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     const pSel = document.getElementById('fu-patient') as HTMLSelectElement;
     const ids = [...new Set(ofProfessional(prof.id).map((a) => a.patientId))];
     pSel.innerHTML = ids.map((id) => `<option value="${id}">${esc(getPatient(id)?.fullName ?? id)}</option>`).join('');
-    if (ids.includes('pac-002')) pSel.value = 'pac-002';
     const dSel = document.getElementById('fu-date') as HTMLSelectElement;
     const tSel = document.getElementById('fu-time') as HTMLSelectElement;
 

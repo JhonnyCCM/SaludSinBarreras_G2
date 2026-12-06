@@ -7,7 +7,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   description="Demostración del Harness de IA No Conversacional para SaludSinBarreras: tareas cerradas, guardrails clínicos y aprobación obligatoria del profesional (RF-05, RF-07, RF-14)."
 >
   <section class="card mb-3">
-    <span class="badge badge-warning mb-1">Componente IA No Conversacional · T4-U1 · T7-U2 · RF-04 · RF-05 · RF-07 · RF-14</span>
     <h1>Laboratorio del agente IA no conversacional</h1>
     <p>
       Página técnica para la demostración. El agente <strong>no es un chatbot</strong>: ejecuta solo tareas
@@ -61,7 +60,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <div class="grid-2">
     <!-- EJECUTOR 1: Organizador de preguntas del paciente (T4-U1) -->
     <section class="card" aria-labelledby="titulo-ejecutor-1">
-      <span class="badge badge-info mb-1">Tarea T4-U1 · RF-04 · ORGANIZE_PATIENT_QUESTIONS</span>
       <h2 id="titulo-ejecutor-1">1. Organizador de Preguntas del Paciente</h2>
       <p class="form-hint">
         Ayuda a personas con discapacidad cognitiva, auditiva o del habla a ordenar sus dudas antes
@@ -71,7 +69,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <form id="questions-harness-form">
         <div class="form-group">
           <label class="form-label" for="q-patient">Paciente</label>
-          <input type="text" id="q-patient" class="form-control" value="Rosa Elena Zambrano" required />
+          <input type="text" id="q-patient" class="form-control" placeholder="Nombre del paciente" required />
         </div>
         <div class="grid-2">
           <div class="form-group">
@@ -104,8 +102,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     <!-- EJECUTOR 2: Resumen de indicaciones + Firma médica obligatoria (T7-U2 / RF-14 / RF-05 / RF-07) -->
     <section class="card" aria-labelledby="titulo-ejecutor-2">
-      <span class="badge badge-warning mb-1">Tareas T7-U2 y T5-U1 · SUMMARIZE_MEDICAL_INDICATIONS</span>
-      <h2 id="titulo-ejecutor-2">2. Borrador de Indicaciones + Aprobación Médica (RF-14)</h2>
+      <h2 id="titulo-ejecutor-2">2. Borrador de Indicaciones + Aprobación Médica</h2>
       <p class="form-hint">
         Convierte notas clínicas y transcripción en un borrador de Lectura Fácil con pictogramas.
         <strong>Permanece bloqueado hasta que el médico lo revise y firme.</strong>
@@ -128,7 +125,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           </div>
           <div class="form-group">
             <label class="form-label" for="s-patient">Paciente *</label>
-            <input type="text" id="s-patient" class="form-control" value="Carlos Alberto Mendoza" required />
+            <input type="text" id="s-patient" class="form-control" placeholder="Nombre del paciente" required />
           </div>
         </div>
 
@@ -167,7 +164,7 @@ Control de seguimiento en 15 días.</textarea>
 
     <!-- Paso de revisión y edición del médico (RF-14) -->
     <div class="card mt-2" style="background: var(--bg);">
-      <h3>Paso A: Revisión y Firma Digital del Profesional de Salud (RF-14)</h3>
+      <h3>Paso A: Revisión y Firma Digital del Profesional de Salud</h3>
       <div class="form-group mt-1">
         <label class="form-label" for="review-easyread-edit">
           Editar resumen en Lectura Fácil antes de aprobar:
@@ -189,7 +186,7 @@ Control de seguimiento en 15 días.</textarea>
     <div id="patient-approved-view" class="mt-2" hidden>
       <div class="alert-box success mb-2">
         <strong>✅ Resumen Validado y Firmado:</strong> Disponible para el paciente en texto claro,
-        pictogramas, audio (TTS) y transcripción descargable (<code>RF-05</code>, <code>RF-07</code>).
+        pictogramas, audio (TTS) y transcripción descargable.
       </div>
 
       <div id="patient-visual-cards"></div>
@@ -199,7 +196,7 @@ Control de seguimiento en 15 días.</textarea>
           🔊 Escuchar Indicaciones Aprobadas (TTS)
         </button>
         <button type="button" class="btn btn-primary" id="download-transcript-txt-btn">
-          ⬇️ Descargar Transcripción Accesible (.txt) (RF-07)
+          ⬇️ Descargar Transcripción Accesible (.txt)
         </button>
       </div>
     </div>

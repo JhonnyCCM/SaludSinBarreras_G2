@@ -50,7 +50,7 @@ export type RoomEvent =
   | VideoSignal
   | { tipo: 'parcial'; hablante: string; texto: string }
   | { tipo: 'transcripcion'; hablante: string; texto: string; ts: string; senas: Traduccion; lector: SegmentoLector[] }
-  | { tipo: 'turno'; quien: string; accion: 'pedir' | 'ceder' | 'conceder'; ts: string }
+  | { tipo: 'turno'; quien: string; accion: 'pedir' | 'ceder' | 'conceder' | 'senas'; ts: string }
   | { tipo: 'presencia'; rol: string; nombre: string; estado: string; apoyos: string[] }
   | { tipo: 'error'; mensaje: string };
 
@@ -58,7 +58,7 @@ export type OutgoingMessage =
   | VideoSignal
   | { tipo: 'parcial'; hablante: string; texto: string }
   | { tipo: 'transcripcion'; hablante: string; texto: string }
-  | { tipo: 'turno'; quien: string; accion: 'pedir' | 'ceder' | 'conceder' }
+  | { tipo: 'turno'; quien: string; accion: 'pedir' | 'ceder' | 'conceder' | 'senas' }
   | { tipo: 'presencia'; rol: string; nombre: string; estado: string; apoyos?: string[] };
 
 export interface RoomConnection {

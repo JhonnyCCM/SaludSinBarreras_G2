@@ -16,6 +16,7 @@
   --text-muted: #334155;
   --primary: #00549b;
   --primary-hover: #003d72;
+  --primary-on-alt: #003d72;
   --primary-text: #ffffff;
   --secondary: #004b8c;
   --border: #64748b;
@@ -41,6 +42,8 @@
 html {
   font-size: calc(16px * var(--a11y-font-scale, 1));
   scroll-behavior: smooth;
+  scroll-padding-top: 1.5rem;
+  scroll-padding-bottom: 6.5rem;
 }
 
 html[data-contrast="high"] {
@@ -51,6 +54,7 @@ html[data-contrast="high"] {
   --text-muted: #ffff00;
   --primary: #ffff00;
   --primary-hover: #fde047;
+  --primary-on-alt: #ffff00;
   --primary-text: #000000;
   --secondary: #00ffff;
   --border: #00ffff;
@@ -619,7 +623,7 @@ html.ssb-flash-active body {
 
 main {
   flex: 1;
-  padding-block: 1.75rem 3rem;
+  padding-block: 1.75rem 4.5rem;
 }
 
 .site-footer {

@@ -15,16 +15,16 @@ import { DAY_NAMES } from '../../lib/data/interpreters';
     <div class="grid-2">
       <div class="form-group">
         <label class="form-label" for="acc-name">Nombre completo *</label>
-        <input id="acc-name" class="form-control" autocomplete="name" />
+        <input id="acc-name" class="form-control" autocomplete="name" aria-required="true" />
       </div>
       <div class="form-group">
         <label class="form-label" for="acc-code">Código de acreditación LSEc *</label>
-        <input id="acc-code" class="form-control" aria-describedby="acc-code-hint" />
+        <input id="acc-code" class="form-control" aria-required="true" aria-describedby="acc-code-hint" />
         <span class="form-hint" id="acc-code-hint">Formato: CONADIS-LSEC-0000</span>
       </div>
       <div class="form-group">
         <label class="form-label" for="acc-valid">Fecha de vencimiento *</label>
-        <input id="acc-valid" class="form-control" type="date" />
+        <input id="acc-valid" class="form-control" type="date" aria-required="true" />
       </div>
       <div class="form-group">
         <label class="form-label" for="acc-file">Certificado (PDF o imagen, máx. 5 MB)</label>
@@ -43,11 +43,11 @@ import { DAY_NAMES } from '../../lib/data/interpreters';
     <div class="grid-2 mt-2">
       <div class="form-group">
         <label class="form-label" for="acc-from">Desde *</label>
-        <input id="acc-from" class="form-control" type="time" />
+        <input id="acc-from" class="form-control" type="time" aria-required="true" />
       </div>
       <div class="form-group">
         <label class="form-label" for="acc-to">Hasta *</label>
-        <input id="acc-to" class="form-control" type="time" />
+        <input id="acc-to" class="form-control" type="time" aria-required="true" />
       </div>
     </div>
     <button type="submit" class="btn btn-primary">Revisar y guardar</button>

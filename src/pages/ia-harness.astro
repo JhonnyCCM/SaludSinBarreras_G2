@@ -92,7 +92,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </div>
         <div class="form-group">
           <label class="form-label" for="q-raw">Notas o dudas sueltas del paciente *</label>
-          <textarea id="q-raw" class="form-control" rows="4" required>me duele la cabeza al despertar y tengo mareo leve. no sé si la pastilla de la presión la tomo antes o después del desayuno. necesito hacerme examen de sangre otra vez? cuánta agua debo tomar al día</textarea>
+          <textarea id="q-raw" class="form-control" rows="4" required aria-required="true">me duele la cabeza al despertar y tengo mareo leve. no sé si la pastilla de la presión la tomo antes o después del desayuno. necesito hacerme examen de sangre otra vez? cuánta agua debo tomar al día</textarea>
         </div>
         <button type="submit" class="btn btn-primary">📋 Organizar Preguntas (IA No Conversacional)</button>
       </form>
@@ -121,11 +121,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <div class="grid-2">
           <div class="form-group">
             <label class="form-label" for="s-doctor">Profesional de salud *</label>
-            <input type="text" id="s-doctor" class="form-control" value="Dra. Valeria Viteri" required />
+            <input type="text" id="s-doctor" class="form-control" value="Dra. Valeria Viteri" required aria-required="true" />
           </div>
           <div class="form-group">
             <label class="form-label" for="s-patient">Paciente *</label>
-            <input type="text" id="s-patient" class="form-control" placeholder="Nombre del paciente" required />
+            <input type="text" id="s-patient" class="form-control" placeholder="Nombre del paciente" required aria-required="true" />
           </div>
         </div>
 
@@ -136,7 +136,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
         <div class="form-group">
           <label class="form-label" for="s-notes">Notas clínicas del profesional *</label>
-          <textarea id="s-notes" class="form-control" rows="3" required>Losartan 50 mg: tomar 1 tableta cada 24 horas en la mañana por 30 días.
+          <textarea id="s-notes" class="form-control" rows="3" required aria-required="true">Losartan 50 mg: tomar 1 tableta cada 24 horas en la mañana por 30 días.
 Gotas oftálmicas Timolol 0.5%: aplicar 1 gota en cada ojo cada 12 horas por 30 días.
 Medir presión arterial 2 veces por semana y reducir sal en las comidas.
 Si presenta dolor ocular intenso o visión borrosa súbita acudir a urgencias de inmediato.
@@ -174,7 +174,7 @@ Control de seguimiento en 15 días.</textarea>
       <div class="flex-wrap">
         <div class="form-group" style="flex: 1; min-width: 240px; margin-bottom: 0;">
           <label class="form-label" for="review-signer-name">Firma / Registro del Profesional *</label>
-          <input type="text" id="review-signer-name" class="form-control" value="Dra. Valeria Viteri — MSP 130982" />
+          <input type="text" id="review-signer-name" class="form-control" value="Dra. Valeria Viteri — MSP 130982" aria-required="true" />
         </div>
         <button type="button" class="btn btn-success" id="approve-summary-btn" style="align-self: flex-end;">
           ✍️ Firmar y Aprobar Resumen (Desbloquear envío)

@@ -21,20 +21,20 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <form id="hc-form" novalidate>
         <div class="form-group">
           <label class="form-label" for="hc-apt">Consulta *</label>
-          <select id="hc-apt" class="form-control"></select>
+          <select id="hc-apt" class="form-control" aria-required="true"></select>
         </div>
         <div class="form-group">
           <label class="form-label" for="hc-reason">Motivo de consulta *</label>
-          <input id="hc-reason" class="form-control" />
+          <input id="hc-reason" class="form-control" aria-required="true" />
         </div>
         <div class="form-group">
           <label class="form-label" for="hc-dx">Diagnóstico *</label>
-          <textarea id="hc-dx" class="form-control" rows="2" aria-describedby="hc-dx-hint"></textarea>
+          <textarea id="hc-dx" class="form-control" rows="2" aria-required="true" aria-describedby="hc-dx-hint"></textarea>
           <span class="form-hint" id="hc-dx-hint">Lo escribe el profesional; la IA no diagnostica.</span>
         </div>
         <div class="form-group">
           <label class="form-label" for="hc-plan">Plan de tratamiento *</label>
-          <textarea id="hc-plan" class="form-control" rows="3"></textarea>
+          <textarea id="hc-plan" class="form-control" rows="3" aria-required="true"></textarea>
         </div>
         <button type="submit" class="btn btn-primary">Revisar y guardar</button>
       </form>

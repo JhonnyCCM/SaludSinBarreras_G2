@@ -15,16 +15,16 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <form id="dur-form" novalidate>
         <div class="form-group">
           <label class="form-label" for="dur-general">General (minutos) *</label>
-          <input id="dur-general" class="form-control" type="number" min="10" max="120" step="5" />
+          <input id="dur-general" class="form-control" type="number" min="10" max="120" step="5" aria-required="true" />
         </div>
         <div class="form-group">
           <label class="form-label" for="dur-interprete">Con apoyos de comunicación (minutos) *</label>
-          <input id="dur-interprete" class="form-control" type="number" min="15" max="150" step="5" aria-describedby="dur-interprete-hint" />
+          <input id="dur-interprete" class="form-control" type="number" min="15" max="150" step="5" aria-required="true" aria-describedby="dur-interprete-hint" />
           <span class="form-hint" id="dur-interprete-hint">Recomendado: 15 minutos más que la consulta general.</span>
         </div>
         <div class="form-group">
           <label class="form-label" for="dur-control">De control (minutos) *</label>
-          <input id="dur-control" class="form-control" type="number" min="10" max="120" step="5" />
+          <input id="dur-control" class="form-control" type="number" min="10" max="120" step="5" aria-required="true" />
         </div>
         <button type="submit" class="btn btn-primary">Guardar duraciones</button>
       </form>
@@ -36,16 +36,16 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <form id="wd-form" novalidate>
         <div class="form-group">
           <label class="form-label" for="wd-date">Día *</label>
-          <input id="wd-date" class="form-control" type="date" />
+          <input id="wd-date" class="form-control" type="date" aria-required="true" />
         </div>
         <div class="grid-2">
           <div class="form-group">
             <label class="form-label" for="wd-start">Desde *</label>
-            <input id="wd-start" class="form-control" type="time" value="08:00" step="900" />
+            <input id="wd-start" class="form-control" type="time" value="08:00" step="900" aria-required="true" />
           </div>
           <div class="form-group">
             <label class="form-label" for="wd-end">Hasta *</label>
-            <input id="wd-end" class="form-control" type="time" value="12:00" step="900" />
+            <input id="wd-end" class="form-control" type="time" value="12:00" step="900" aria-required="true" />
           </div>
         </div>
         <button type="submit" class="btn btn-primary">Publicar bloque</button>

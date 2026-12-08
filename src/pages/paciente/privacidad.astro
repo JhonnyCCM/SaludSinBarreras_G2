@@ -22,14 +22,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         <h3>Dar permiso a otra persona</h3>
         <div class="form-group">
           <label class="form-label" for="g-name">Nombre de la persona *</label>
-          <input id="g-name" class="form-control" autocomplete="off" />
+          <input id="g-name" class="form-control" autocomplete="off" aria-required="true" />
         </div>
         <div class="form-group">
           <label class="form-label" for="g-relation">Relación *</label>
-          <input id="g-relation" class="form-control" placeholder="Ejemplo: hija, cuidador" />
+          <input id="g-relation" class="form-control" placeholder="Ejemplo: hija, cuidador" aria-required="true" />
         </div>
-        <fieldset class="plain-group">
-          <legend class="form-label">¿Qué puede ver? *</legend>
+        <fieldset class="plain-group" role="radiogroup" aria-required="true" aria-labelledby="g-scope-legend">
+          <legend class="form-label" id="g-scope-legend">¿Qué puede ver? *</legend>
           <label class="radio-chip"><input type="radio" name="g-scope" id="g-scope-resumen" value="resumen" checked /> Solo mis indicaciones</label>
           <label class="radio-chip"><input type="radio" name="g-scope" id="g-scope-historia" value="historia" /> Indicaciones e historia clínica</label>
         </fieldset>

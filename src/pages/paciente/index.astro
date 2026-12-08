@@ -16,7 +16,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     </section>
 
     <section class="card" aria-labelledby="t-rem">
-      <h2 id="t-rem">⏰ Medicamentos de hoy</h2>
+      <h2 id="t-rem" tabindex="-1"><span aria-hidden="true">⏰</span> Medicamentos de hoy</h2>
       <ul id="today-reminders" class="reminder-list"></ul>
       <a href="/paciente/recordatorios" class="btn btn-secondary mt-1">Ver todos los recordatorios</a>
     </section>
@@ -87,6 +87,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       list.querySelectorAll<HTMLButtonElement>('[data-dose]').forEach((b) =>
         b.addEventListener('click', () => {
           registerDose(b.dataset.dose!);
+          document.getElementById('t-rem')?.focus();
           announce('Toma registrada. ¡Bien hecho!');
         })
       );

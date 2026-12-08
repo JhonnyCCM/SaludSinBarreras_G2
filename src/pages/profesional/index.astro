@@ -35,11 +35,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     <form method="dialog" id="reprogram-form" novalidate>
       <div class="form-group">
         <label class="form-label" for="rp-date">Nuevo día *</label>
-        <select id="rp-date" class="form-control"></select>
+        <select id="rp-date" class="form-control" aria-required="true"></select>
       </div>
       <div class="form-group">
         <label class="form-label" for="rp-time">Nueva hora *</label>
-        <select id="rp-time" class="form-control"></select>
+        <select id="rp-time" class="form-control" aria-required="true"></select>
         <span class="form-hint">Solo se muestran horas libres de tu horario publicado.</span>
       </div>
       <p class="form-hint">Se avisará al paciente.</p>

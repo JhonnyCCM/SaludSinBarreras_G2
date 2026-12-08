@@ -18,15 +18,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <form id="login-form" novalidate>
         <div class="form-group">
           <label class="form-label" for="login-user">Cédula o registro profesional *</label>
-          <input class="form-control" id="login-user" name="username" autocomplete="username" aria-describedby="login-user-hint" />
+          <input class="form-control" id="login-user" name="username" autocomplete="username" aria-required="true" aria-describedby="login-user-hint" />
           <span class="form-hint" id="login-user-hint">Paciente: cédula de 10 números. Profesional: registro MSP, por ejemplo MSP-130982.</span>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="login-pass">Contraseña *</label>
           <div class="flex-wrap">
-            <input class="form-control" style="flex: 1; min-width: 12rem;" id="login-pass" name="password" type="password" autocomplete="current-password" aria-describedby="login-pass-hint" />
-            <button type="button" class="btn btn-secondary" id="toggle-pass" aria-pressed="false" aria-controls="login-pass">👁️ Mostrar contraseña</button>
+            <input class="form-control" style="flex: 1; min-width: 12rem;" id="login-pass" name="password" type="password" autocomplete="current-password" aria-required="true" aria-describedby="login-pass-hint" />
+            <button type="button" class="btn btn-secondary" id="toggle-pass" aria-pressed="false" aria-controls="login-pass"><span aria-hidden="true">👁️</span> Mostrar contraseña</button>
           </div>
           <span class="form-hint" id="login-pass-hint">Usa la contraseña que creaste al registrarte. Para las cuentas de prueba de la demo es <strong>salud2026</strong>.</span>
         </div>
@@ -92,7 +92,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
     toggle.setAttribute('aria-pressed', String(show));
-    toggle.textContent = show ? '🙈 Ocultar contraseña' : '👁️ Mostrar contraseña';
+    toggle.innerHTML = show ? '<span aria-hidden="true">🙈</span> Ocultar contraseña' : '<span aria-hidden="true">👁️</span> Mostrar contraseña';
   });
 
   form.addEventListener('submit', (e) => {

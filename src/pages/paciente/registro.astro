@@ -45,7 +45,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
   </section>
 
   <div class="easy-read-only easy-read-box reg-center" aria-label="Guía sencilla del registro">
-    <strong>📖 Qué vas a hacer en esta pantalla:</strong>
+    <strong><span aria-hidden="true">📖</span> Qué vas a hacer en esta pantalla:</strong>
     <ol>
       <li>Escribe tu nombre, cédula, fecha de nacimiento, celular y crea tu contraseña.</li>
       <li>Marca tu discapacidad para activar tus apoyos automáticos.</li>
@@ -63,22 +63,22 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
       <div class="grid-2">
         <div class="form-group">
           <label class="form-label" for="reg-name">Nombre y apellido *</label>
-          <input class="form-control" id="reg-name" autocomplete="name" aria-describedby="reg-name-hint" />
+          <input class="form-control" id="reg-name" autocomplete="name" aria-required="true" aria-describedby="reg-name-hint" />
           <span class="form-hint" id="reg-name-hint">Como aparece en tu cédula. Ejemplo: Juan Paredes</span>
         </div>
         <div class="form-group">
           <label class="form-label" for="reg-cedula">Cédula (10 números) *</label>
-          <input class="form-control" id="reg-cedula" inputmode="numeric" maxlength="10" autocomplete="username" aria-describedby="reg-cedula-hint" />
+          <input class="form-control" id="reg-cedula" inputmode="numeric" maxlength="10" autocomplete="username" aria-required="true" aria-describedby="reg-cedula-hint" />
           <span class="form-hint" id="reg-cedula-hint">Será tu usuario para entrar. Sin guiones ni espacios.</span>
         </div>
         <div class="form-group">
           <label class="form-label" for="reg-birth">Fecha de nacimiento *</label>
-          <input class="form-control" id="reg-birth" type="date" autocomplete="bday" aria-describedby="reg-birth-hint" />
+          <input class="form-control" id="reg-birth" type="date" autocomplete="bday" aria-required="true" aria-describedby="reg-birth-hint" />
           <span class="form-hint" id="reg-birth-hint">Formato día/mes/año.</span>
         </div>
         <div class="form-group">
           <label class="form-label" for="reg-phone">Celular *</label>
-          <input class="form-control" id="reg-phone" type="tel" autocomplete="tel" aria-describedby="reg-phone-hint" />
+          <input class="form-control" id="reg-phone" type="tel" autocomplete="tel" aria-required="true" aria-describedby="reg-phone-hint" />
           <span class="form-hint" id="reg-phone-hint">Para avisos de tus citas. Ejemplo: 0991234567</span>
         </div>
         <div class="form-group">
@@ -87,11 +87,12 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
         </div>
         <div class="form-group">
           <label class="form-label" for="reg-connectivity">¿Cómo es tu internet en casa? *</label>
-          <select class="form-control" id="reg-connectivity">
+          <select class="form-control" id="reg-connectivity" aria-required="true" aria-describedby="reg-connectivity-hint">
             <option value="media">Normal (datos o internet de casa)</option>
             <option value="baja">Débil (se corta a veces)</option>
             <option value="alta">Muy buena (fibra)</option>
           </select>
+          <span class="form-hint" id="reg-connectivity-hint">Usamos este dato para adaptar el video si tu conexión es débil.</span>
         </div>
         <div class="form-group">
           <label class="form-label" for="reg-password">Crea una contraseña *</label>
@@ -103,6 +104,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
               type="password"
               autocomplete="new-password"
               data-no-autosave
+              aria-required="true"
               aria-describedby="reg-password-hint"
             />
             <button
@@ -111,7 +113,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
               id="toggle-reg-pass"
               aria-pressed="false"
               aria-controls="reg-password reg-password-confirm"
-            >👁️ Mostrar</button>
+            ><span aria-hidden="true">👁️</span> Mostrar</button>
           </div>
           <span class="form-hint" id="reg-password-hint">Mínimo 6 caracteres. La usarás junto a tu cédula para iniciar sesión. Puedes pegarla.</span>
         </div>
@@ -123,6 +125,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
             type="password"
             autocomplete="new-password"
             data-no-autosave
+            aria-required="true"
             aria-describedby="reg-password-confirm-hint"
           />
           <span class="form-hint" id="reg-password-confirm-hint">Escríbela igual para confirmar que no hubo errores.</span>
@@ -209,7 +212,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
         </ul>
       </div>
       <label class="check-card mt-2">
-        <input type="checkbox" id="reg-consent" />
+        <input type="checkbox" id="reg-consent" aria-required="true" />
         <span class="check-card-body"><strong>Acepto el uso de mis datos para la atención médica y confirmo que son correctos *</strong></span>
       </label>
     </fieldset>
@@ -217,13 +220,14 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
     <div class="wizard-actions">
       <button type="button" class="btn btn-secondary" id="btn-prev" hidden>← Atrás</button>
       <button type="button" class="btn btn-primary" id="btn-next">Siguiente →</button>
-      <button type="submit" class="btn btn-primary" id="btn-submit" hidden>✅ Crear mi cuenta</button>
+      <button type="submit" class="btn btn-primary" id="btn-submit" hidden><span aria-hidden="true">✅</span> Crear mi cuenta</button>
+      <button type="button" class="btn btn-secondary" id="btn-clear-reg">Limpiar formulario</button>
     </div>
   </form>
 
   <section id="reg-done" class="card reg-center" hidden>
     <div class="alert-box success mb-2" role="status">
-      <strong>✅ Tu cuenta está lista.</strong> Activamos tus apoyos en el menú de accesibilidad.
+      <strong><span aria-hidden="true">✅</span> Tu cuenta está lista.</strong> Activamos tus apoyos en el menú de accesibilidad.
     </div>
     <div id="reg-done-detail"></div>
     <a class="btn btn-primary mt-2" href="/paciente">Ir a mi panel</a>
@@ -264,7 +268,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
   import { executeAIHarnessTask } from '../../lib/ai-harness';
   import type { ConnectivityLevel, DisabilityCategory } from '../../lib/ai-harness/types';
   import { autosaveForm, clearDraft } from '../../lib/autosave';
-  import { esc, isChecked, rules, validateForm, valueOf, type FieldRule } from '../../lib/forms';
+  import { clearErrors, esc, isChecked, rules, validateForm, valueOf, type FieldRule } from '../../lib/forms';
   import { ROLE_LABELS, getSession, startSession } from '../../lib/session';
   import { DISABILITY_LABELS, addPatient, getPatients } from '../../lib/store';
   import { describeDisability, percentageError } from '../../lib/disability-profile';
@@ -305,7 +309,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
     passInput.type = show ? 'text' : 'password';
     confirmInput.type = show ? 'text' : 'password';
     toggleRegPass.setAttribute('aria-pressed', String(show));
-    toggleRegPass.textContent = show ? '🙈 Ocultar' : '👁️ Mostrar';
+    toggleRegPass.innerHTML = show ? '<span aria-hidden="true">🙈</span> Ocultar' : '<span aria-hidden="true">👁️</span> Mostrar';
   });
 
   const selectedDisabilities = () =>
@@ -450,6 +454,15 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
     if (validateForm(form, RULES[step], summary)) go(step + 1);
   });
   prev.addEventListener('click', () => go(step - 1));
+  document.getElementById('btn-clear-reg')!.addEventListener('click', () => {
+    clearDraft('registro-paciente');
+    form.reset();
+    clearErrors(form, summary);
+    syncSupportGroups();
+    go(1);
+    document.getElementById('reg-name')!.focus();
+    announce('Formulario limpiado. Puedes volver a empezar.');
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -521,7 +534,7 @@ const disabilities: Array<{ value: DisabilityCategory; title: string; desc: stri
       summary.focus();
     } finally {
       submit.disabled = false;
-      submit.textContent = '✅ Crear mi cuenta';
+      submit.innerHTML = '<span aria-hidden="true">✅</span> Crear mi cuenta';
     }
   });
 

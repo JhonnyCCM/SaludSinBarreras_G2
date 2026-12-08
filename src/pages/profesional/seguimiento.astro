@@ -29,16 +29,16 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <form id="fu-form" novalidate>
         <div class="form-group">
           <label class="form-label" for="fu-date">Día *</label>
-          <select id="fu-date" class="form-control"></select>
+          <select id="fu-date" class="form-control" aria-required="true"></select>
         </div>
         <div class="form-group">
           <label class="form-label" for="fu-time">Hora *</label>
-          <select id="fu-time" class="form-control"></select>
+          <select id="fu-time" class="form-control" aria-required="true"></select>
           <span class="form-hint" id="fu-duration"></span>
         </div>
         <div class="form-group">
           <label class="form-label" for="fu-reason">Motivo del control *</label>
-          <input id="fu-reason" class="form-control" value="Control de evolución y adherencia al tratamiento" />
+          <input id="fu-reason" class="form-control" value="Control de evolución y adherencia al tratamiento" aria-required="true" />
         </div>
         <button type="submit" class="btn btn-primary">Revisar y agendar</button>
       </form>

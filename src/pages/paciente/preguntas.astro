@@ -13,39 +13,48 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   <form id="q-form" class="card mb-3" novalidate>
     <div class="form-group">
       <label class="form-label" for="q-apt">Consulta *</label>
-      <select id="q-apt" class="form-control"></select>
+      <select id="q-apt" class="form-control" aria-required="true"></select>
+      <p id="q-no-apt-help" class="form-hint" hidden>No tienes una cita próxima todavía. <a href="/paciente/reservar">Reserva una cita primero</a>.</p>
     </div>
 
     <fieldset class="plain-group">
-      <legend class="form-label">¿Cómo quieres hacer la pregunta? *</legend>
-      <div class="flex-wrap mt-1" role="radiogroup">
-        <label class="radio-chip"><input type="radio" name="q-mode" id="q-mode-texto" value="texto" checked /> ✍️ Escribir</label>
-        <label class="radio-chip"><input type="radio" name="q-mode" id="q-mode-voz" value="voz" /> 🎙️ Dictar</label>
-        <label class="radio-chip"><input type="radio" name="q-mode" id="q-mode-senas" value="señas" /> 🤟 Grabar en señas</label>
+      <legend class="form-label" id="q-mode-legend">¿Cómo quieres hacer la pregunta? *</legend>
+      <div class="flex-wrap mt-1" role="radiogroup" aria-labelledby="q-mode-legend" aria-required="true">
+        <label class="radio-chip"><input type="radio" name="q-mode" id="q-mode-texto" value="texto" checked /> <span aria-hidden="true">✍️</span> Escribir</label>
+        <label class="radio-chip"><input type="radio" name="q-mode" id="q-mode-voz" value="voz" /> <span aria-hidden="true">🎙️</span> Dictar</label>
+        <label class="radio-chip"><input type="radio" name="q-mode" id="q-mode-senas" value="señas" /> <span aria-hidden="true">🤟</span> Grabar en señas</label>
       </div>
     </fieldset>
 
     <div class="form-group mt-2" id="q-text-group">
       <label class="form-label" for="q-text" id="q-text-label">Tu pregunta *</label>
-      <textarea id="q-text" class="form-control" rows="3" aria-describedby="q-text-hint"></textarea>
+      <textarea id="q-text" class="form-control" rows="3" aria-required="true" aria-describedby="q-text-hint"></textarea>
       <span class="form-hint" id="q-text-hint">Ejemplo: ¿El jarabe se toma antes o después de comer?</span>
-      <button type="button" class="btn btn-secondary mt-1" id="q-dictate" hidden aria-pressed="false">🎙️ Empezar a dictar</button>
+      <div class="flex-wrap mt-1">
+        <button type="button" class="btn btn-secondary" id="q-dictate" hidden aria-pressed="false"><span aria-hidden="true">🎙️</span> Empezar a dictar</button>
+        <span id="q-dictate-status" class="form-hint" role="status" hidden></span>
+      </div>
     </div>
 
     <div id="q-sign-group" class="mt-2" hidden>
-      <div class="preview-sign"><video id="q-sign-video" playsinline muted aria-label="Vista previa de tu grabación en señas"></video></div>
+      <div class="preview-sign">
+        <video id="q-sign-video" playsinline muted aria-label="Vista previa de tu grabación en señas" aria-describedby="q-sign-note">
+          <track kind="captions" srclang="es" label="Descripción escrita en español" src="data:text/vtt;charset=utf-8,WEBVTT%0A%0A00:00.000%20--%3E%2000:20.000%0AGrabaci%C3%B3n%20en%20lengua%20de%20se%C3%B1as%20sin%20audio.%20Consulta%20el%20resumen%20escrito%20del%20paciente." default />
+        </video>
+      </div>
       <div class="flex-wrap mt-1">
-        <button type="button" class="btn btn-secondary" id="q-record" aria-pressed="false">⏺ Grabar (máx. 20 s)</button>
+        <button type="button" class="btn btn-secondary" id="q-record" aria-pressed="false"><span aria-hidden="true">⏺</span> Grabar (máx. 20 s)</button>
+        <button type="button" class="btn btn-secondary" id="q-discard-video" hidden>Descartar video</button>
         <span id="q-record-status" class="form-hint" role="status"></span>
       </div>
-      <p class="form-hint">La grabación solo se previsualiza en este dispositivo y no se traduce ni se envía. Escribe un resumen para que el profesional pueda leer tu pregunta.</p>
+      <p id="q-sign-note" class="form-hint">La grabación solo se previsualiza en este dispositivo y no se traduce ni se envía. Escribe un resumen para que el profesional pueda leer tu pregunta.</p>
     </div>
 
     <button type="submit" class="btn btn-primary mt-2">Guardar pregunta</button>
   </form>
 
   <section class="card" aria-labelledby="t-list">
-    <h2 id="t-list">Preguntas guardadas</h2>
+    <h2 id="t-list" tabindex="-1">Preguntas guardadas</h2>
     <ul id="q-list" class="q-list"></ul>
   </section>
 </BaseLayout>
@@ -77,80 +86,150 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     aptSel.innerHTML = upcoming.length
       ? upcoming.map((a) => `<option value="${a.id}">${esc(formatDate(a.date))} ${a.time} · ${esc(professionals.get(a.professionalId)?.name ?? '')}</option>`).join('')
       : '<option value="">No tienes citas próximas</option>';
+    document.getElementById('q-no-apt-help')!.hidden = upcoming.length > 0;
     const preset = new URLSearchParams(location.search).get('cita');
     if (preset && upcoming.some((a) => a.id === preset)) aptSel.value = preset;
 
     const mode = () => (form.querySelector<HTMLInputElement>('input[name="q-mode"]:checked')?.value ?? 'texto') as QuestionMode;
     let signSeconds = 0;
 
+    type SR = { lang: string; start(): void; stop(): void; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onerror?: (e: { error: string }) => void; onend: () => void };
+    const SRClass = (window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR }).SpeechRecognition ??
+      (window as unknown as { webkitSpeechRecognition?: new () => SR }).webkitSpeechRecognition;
+    const dictBtn = document.getElementById('q-dictate') as HTMLButtonElement;
+    const dictStatus = document.getElementById('q-dictate-status')!;
+    let activeRec: SR | null = null;
+    function stopDictate() { activeRec?.stop(); }
+
     function syncMode() {
       const m = mode();
+      if (m !== 'voz') stopDictate();
       document.getElementById('q-sign-group')!.hidden = m !== 'señas';
-      document.getElementById('q-dictate')!.hidden = m !== 'voz';
+      dictBtn.hidden = m !== 'voz';
+      dictStatus.hidden = m !== 'voz';
       document.getElementById('q-text-label')!.textContent = m === 'señas' ? 'Describe tu pregunta por escrito *' : 'Tu pregunta *';
     }
     form.querySelectorAll('input[name="q-mode"]').forEach((r) => r.addEventListener('change', syncMode));
 
     // Dictado (Web Speech API)
-    type SR = { lang: string; start(): void; stop(): void; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void };
-    const SRClass = (window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR }).SpeechRecognition ??
-      (window as unknown as { webkitSpeechRecognition?: new () => SR }).webkitSpeechRecognition;
-    const dictBtn = document.getElementById('q-dictate') as HTMLButtonElement;
     if (!SRClass) {
       dictBtn.disabled = true;
-      dictBtn.textContent = '🎙️ Dictado no disponible en este navegador';
+      dictBtn.innerHTML = '<span aria-hidden="true">🎙️</span> Dictado no disponible en este navegador';
     }
     dictBtn.addEventListener('click', () => {
       if (!SRClass) return;
+      if (activeRec) {
+        activeRec.stop();
+        return;
+      }
       const rec = new SRClass();
+      activeRec = rec;
       rec.lang = 'es-EC';
       rec.onresult = (e) => {
         const t = document.getElementById('q-text') as HTMLTextAreaElement;
         t.value = `${t.value} ${e.results[0][0].transcript}`.trim();
         announce('Texto dictado agregado.');
       };
-      rec.onend = () => dictBtn.setAttribute('aria-pressed', 'false');
-      dictBtn.setAttribute('aria-pressed', 'true');
+      rec.onerror = (ev) => {
+        dictStatus.textContent = `No se pudo reconocer la voz (${ev.error}). Revisa el permiso del micrófono.`;
+      };
+      rec.onend = () => {
+        activeRec = null;
+        dictBtn.setAttribute('aria-pressed', 'false');
+        dictBtn.innerHTML = '<span aria-hidden="true">🎙️</span> Empezar a dictar';
+        if (!dictStatus.textContent.startsWith('No se pudo')) dictStatus.textContent = 'Dictado detenido.';
+      };
       rec.start();
+      dictBtn.setAttribute('aria-pressed', 'true');
+      dictBtn.innerHTML = '<span aria-hidden="true">⏹</span> Detener dictado';
+      dictStatus.textContent = 'Escuchando voz…';
+      announce('Escuchando tu voz. Pulsa Detener dictado al terminar.');
     });
 
     // Grabación en señas (MediaRecorder). En el prototipo el video queda en este dispositivo.
     const recBtn = document.getElementById('q-record') as HTMLButtonElement;
+    const discardBtn = document.getElementById('q-discard-video') as HTMLButtonElement;
+    const signVideo = document.getElementById('q-sign-video') as HTMLVideoElement;
+    const recStatus = document.getElementById('q-record-status')!;
     let recorder: MediaRecorder | null = null;
+    let activeStream: MediaStream | null = null;
+    let recCountdown = 0;
+    let recLimitTimer = 0;
+    let recordedUrl = '';
+
+    function clearVideoPreview(message = '') {
+      window.clearInterval(recCountdown);
+      window.clearTimeout(recLimitTimer);
+      if (recordedUrl) {
+        URL.revokeObjectURL(recordedUrl);
+        recordedUrl = '';
+      }
+      signVideo.srcObject = null;
+      signVideo.removeAttribute('src');
+      signVideo.controls = false;
+      signVideo.load();
+      signSeconds = 0;
+      discardBtn.hidden = true;
+      recBtn.innerHTML = '<span aria-hidden="true">⏺</span> Grabar (máx. 20 s)';
+      if (message) recStatus.textContent = message;
+    }
+
+    discardBtn.addEventListener('click', () => {
+      clearVideoPreview('Grabación descartada.');
+      recBtn.focus();
+      announce('Grabación descartada.');
+    });
+
     recBtn.addEventListener('click', async () => {
-      const status = document.getElementById('q-record-status')!;
       if (recorder) {
         recorder.stop();
         return;
       }
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        recStatus.textContent = !window.isSecureContext
+          ? 'Abre esta página por HTTPS para usar la cámara, o escribe tu pregunta.'
+          : 'No se pudo usar la cámara. Puedes escribir la pregunta.';
+        return;
+      }
       try {
+        clearVideoPreview();
         const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        const video = document.getElementById('q-sign-video') as HTMLVideoElement;
-        video.srcObject = stream;
-        await video.play();
+        activeStream = stream;
+        signVideo.srcObject = stream;
+        await signVideo.play();
         const chunks: Blob[] = [];
         recorder = new MediaRecorder(stream);
         const started = Date.now();
         recorder.ondataavailable = (e) => chunks.push(e.data);
         recorder.onstop = () => {
+          window.clearInterval(recCountdown);
+          window.clearTimeout(recLimitTimer);
           signSeconds = Math.max(1, Math.round((Date.now() - started) / 1000));
           stream.getTracks().forEach((t) => t.stop());
-          video.srcObject = null;
-          video.src = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
-          video.muted = true;
-          video.controls = true;
+          activeStream = null;
+          signVideo.srcObject = null;
+          recordedUrl = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+          signVideo.src = recordedUrl;
+          signVideo.muted = true;
+          signVideo.controls = true;
           recorder = null;
           recBtn.setAttribute('aria-pressed', 'false');
-          recBtn.textContent = '⏺ Grabar de nuevo';
-          status.textContent = `Grabación lista (${signSeconds} s).`;
+          recBtn.innerHTML = '<span aria-hidden="true">⏺</span> Grabar de nuevo';
+          discardBtn.hidden = false;
+          recStatus.textContent = `Grabación lista (${signSeconds} s).`;
         };
         recorder.start();
         recBtn.setAttribute('aria-pressed', 'true');
-        recBtn.textContent = '⏹ Detener grabación';
-        status.textContent = 'Grabando…';
-        window.setTimeout(() => recorder?.stop(), 20000);
+        recBtn.innerHTML = '<span aria-hidden="true">⏹</span> Detener grabación';
+        let left = 20;
+        recStatus.textContent = `Grabando… quedan ${left} s`;
+        recCountdown = window.setInterval(() => {
+          left = Math.max(0, left - 1);
+          if (recorder) recStatus.textContent = `Grabando… quedan ${left} s`;
+        }, 1000);
+        recLimitTimer = window.setTimeout(() => recorder?.stop(), 20000);
       } catch {
-        status.textContent = 'No se pudo usar la cámara. Puedes escribir la pregunta.';
+        recStatus.textContent = 'No se pudo usar la cámara. Puedes escribir la pregunta.';
       }
     });
 
@@ -160,7 +239,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       list.innerHTML = items.length
         ? items
             .map(
-              (q) => `<li><span>${q.mode === 'señas' ? '🤟' : q.mode === 'voz' ? '🎙️' : '✍️'} ${esc(q.text)}</span>
+              (q) => `<li><span><span aria-hidden="true">${q.mode === 'señas' ? '🤟' : q.mode === 'voz' ? '🎙️' : '✍️'}</span> ${esc(q.text)}</span>
               <span class="flex-wrap">${q.answered ? '<span class="badge badge-success">Respondida</span>' : '<span class="badge badge-warning">Pendiente</span>'}
               ${q.answered ? '' : `<button type="button" class="btn btn-secondary" data-del="${q.id}" aria-label="Eliminar pregunta: ${esc(q.text)}">Eliminar</button>`}</span></li>`
             )
@@ -169,6 +248,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       list.querySelectorAll<HTMLButtonElement>('[data-del]').forEach((b) =>
         b.addEventListener('click', () => {
           questions.remove(b.dataset.del!);
+          (list.querySelector<HTMLButtonElement>('[data-del]') ?? document.getElementById('t-list'))?.focus();
           announce('Pregunta eliminada.');
         })
       );
@@ -192,9 +272,18 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       addQuestion(aptSel.value, text, m);
       form.reset();
       aptSel.value = aptSel.options[aptSel.selectedIndex]?.value ?? aptSel.value;
-      signSeconds = 0;
+      clearVideoPreview();
+      recStatus.textContent = '';
+      dictStatus.textContent = '';
       syncMode();
       announce('Pregunta guardada.');
+    });
+
+    window.addEventListener('pagehide', () => {
+      stopDictate();
+      recorder?.stop();
+      activeStream?.getTracks().forEach((t) => t.stop());
+      clearVideoPreview();
     });
 
     syncMode();

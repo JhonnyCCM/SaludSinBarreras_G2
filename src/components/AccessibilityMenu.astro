@@ -60,25 +60,25 @@ const toggles = {
           </p>
         </div>
         <div class="flex-wrap">
-          <button type="button" class="btn btn-secondary" id="a11y-reset-btn">↺ Restablecer</button>
-          <button type="button" class="btn btn-primary" id="a11y-close-btn">✕ Cerrar</button>
+          <button type="button" class="btn btn-secondary" id="a11y-reset-btn"><span aria-hidden="true">↺</span> Restablecer</button>
+          <button type="button" class="btn btn-primary" id="a11y-close-btn"><span aria-hidden="true">✕</span> Cerrar</button>
         </div>
       </div>
 
       <div class="a11y-quick-actions mb-2">
         <button type="button" class="btn btn-secondary a11y-compact-btn" id="a11y-quick-tts">
-          🔊 Leer <span class="kbd-hint" data-shortcut-hint="read"></span>
+          <span aria-hidden="true">🔊</span> Leer <span class="kbd-hint" data-shortcut-hint="read"></span>
         </button>
-        <button type="button" class="btn btn-secondary a11y-compact-btn" id="a11y-quick-stop-tts">⏹ Detener voz</button>
+        <button type="button" class="btn btn-secondary a11y-compact-btn" id="a11y-quick-stop-tts"><span aria-hidden="true">⏹</span> Detener voz</button>
         <button type="button" class="btn btn-secondary a11y-compact-btn" id="a11y-open-shortcuts">
-          ⌨️ Atajos <span class="kbd-hint" data-shortcut-hint="help"></span>
+          <span aria-hidden="true">⌨️</span> Atajos <span class="kbd-hint" data-shortcut-hint="help"></span>
         </button>
       </div>
 
       <div class="a11y-grid">
         <AccessibilityProfiles />
         <fieldset class="a11y-fieldset">
-          <legend>👁️ Visual</legend>
+          <legend><span aria-hidden="true">👁️</span> Visual</legend>
 
           <div class="a11y-control-block" role="group" aria-labelledby="lbl-font">
             <span class="form-label" id="lbl-font">Tamaño de texto</span>
@@ -118,13 +118,13 @@ const toggles = {
             </label>
           ))}
           <div class="flex-wrap mt-1">
-            <button type="button" class="btn btn-accent" id="a11y-panel-tts-read">🔊 Leer en voz alta</button>
-            <button type="button" class="btn btn-secondary" id="a11y-panel-tts-stop">⏹ Detener lectura</button>
+            <button type="button" class="btn btn-accent" id="a11y-panel-tts-read"><span aria-hidden="true">🔊</span> Leer en voz alta</button>
+            <button type="button" class="btn btn-secondary" id="a11y-panel-tts-stop"><span aria-hidden="true">⏹</span> Detener lectura</button>
           </div>
         </fieldset>
 
         <fieldset class="a11y-fieldset">
-          <legend>👂 Auditiva</legend>
+          <legend><span aria-hidden="true">👂</span> Auditiva</legend>
           {toggles.auditiva.map((t) => (
             <label class="check-card mt-1">
               <input type="checkbox" data-a11y-toggle={t.key} />
@@ -134,11 +134,11 @@ const toggles = {
               </span>
             </label>
           ))}
-          <button type="button" class="btn btn-secondary mt-1" id="a11y-test-visual-alert">🔔 Probar alerta visual</button>
+          <button type="button" class="btn btn-secondary mt-1" id="a11y-test-visual-alert"><span aria-hidden="true">🔔</span> Probar alerta visual</button>
         </fieldset>
 
         <fieldset class="a11y-fieldset">
-          <legend>✋ Motriz</legend>
+          <legend><span aria-hidden="true">✋</span> Motriz</legend>
           {toggles.motriz.map((t) => (
             <label class="check-card mt-1">
               <input type="checkbox" data-a11y-toggle={t.key} />
@@ -171,12 +171,12 @@ const toggles = {
                 </li>
               ))}
             </ul>
-            <button type="button" class="btn btn-secondary" id="a11y-reset-shortcuts">↺ Restablecer atajos</button>
+            <button type="button" class="btn btn-secondary" id="a11y-reset-shortcuts"><span aria-hidden="true">↺</span> Restablecer atajos</button>
           </details>
         </fieldset>
 
         <fieldset class="a11y-fieldset">
-          <legend>🧠 Cognitiva</legend>
+          <legend><span aria-hidden="true">🧠</span> Cognitiva</legend>
           {toggles.cognitiva.map((t) => (
             <label class="check-card mt-1">
               <input type="checkbox" data-a11y-toggle={t.key} />

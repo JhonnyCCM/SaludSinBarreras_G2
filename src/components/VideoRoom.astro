@@ -40,7 +40,7 @@ const { role } = Astro.props;
     </div>
     <div class="mic-meter" aria-hidden="true"><span id="mic-level"></span></div>
     <div class="flex-wrap mt-2">
-      <button type="button" class="btn btn-secondary" id="btn-test-devices">🎥 Probar cámara y micrófono</button>
+      <button type="button" class="btn btn-secondary" id="btn-test-devices"><span aria-hidden="true">🎥</span> Probar cámara y micrófono</button>
       <button type="button" class="btn btn-primary" id="btn-enter-room">Entrar a la sala</button>
     </div>
     <p class="form-hint">Si no puedes usar la cámara, puedes entrar igual: los subtítulos y el chat siguen funcionando.</p>
@@ -52,7 +52,7 @@ const { role } = Astro.props;
       <h2 id="room-title">Videoconsulta</h2>
       <span class="badge" id="room-mode-badge"></span>
       <span class="badge badge-info" id="turn-indicator" role="status">Turno de palabra: libre</span>
-      <button type="button" class="btn btn-secondary" data-room-action="signs" aria-pressed="false" aria-controls="signs-panel">🤟 Mostrar u ocultar apoyo visual</button>
+      <button type="button" class="btn btn-secondary" data-room-action="signs" aria-pressed="false" aria-controls="signs-panel"><span aria-hidden="true">🤟</span> Mostrar u ocultar apoyo visual <kbd>Alt+Shift+I</kbd></button>
     </div>
 
     <div id="support-warning" class="alert-box warning mb-2" role="alert" hidden></div>
@@ -63,9 +63,18 @@ const { role } = Astro.props;
         <div class="subtitle-bar" id="subtitle-bar" role="region" aria-label="Subtítulo en vivo actual"><span id="subtitle-text">Los subtítulos aparecerán aquí.</span></div>
         <section class="side-panel signs-panel" id="signs-panel" aria-labelledby="signs-title" hidden>
           <div class="flex-wrap signs-header">
-            <div><h3 id="signs-title">🤟 Apoyo visual: glosas y personaje</h3>
+            <div><h3 id="signs-title"><span aria-hidden="true">🤟</span> Apoyo visual: glosas y personaje</h3>
               <p class="form-hint">El personaje muestra movimientos de demostración. No son señas verificadas ni traducen la consulta.</p></div>
-            <button type="button" class="btn btn-secondary" id="btn-replay-signs" disabled>Repetir última frase</button>
+            <div class="flex-wrap sign-playback-controls">
+              <button type="button" class="btn btn-secondary" id="btn-pause-signs" aria-pressed="false" disabled>Pausar</button>
+              <button type="button" class="btn btn-secondary" id="btn-replay-signs" disabled>Repetir última frase</button>
+              <label class="sr-only" for="sign-speed">Velocidad de las glosas</label>
+              <select id="sign-speed" class="form-control sign-speed-select">
+                <option value="0.7">Velocidad lenta (0.7×)</option>
+                <option value="1" selected>Velocidad normal (1×)</option>
+                <option value="1.3">Velocidad rápida (1.3×)</option>
+              </select>
+            </div>
           </div>
           <div class="sign-content">
             <SignAvatar />
@@ -89,12 +98,12 @@ const { role } = Astro.props;
 
       <aside class="side">
         <section class="side-panel" id="transcript-panel" aria-labelledby="transcript-title">
-          <h3 id="transcript-title">📝 Transcripción</h3>
+          <h3 id="transcript-title"><span aria-hidden="true">📝</span> Transcripción</h3>
           <ol id="transcript-list" class="transcript-list"></ol>
         </section>
 
         <section class="side-panel" aria-labelledby="participants-title">
-          <h3 id="participants-title">👥 Participantes</h3>
+          <h3 id="participants-title"><span aria-hidden="true">👥</span> Participantes</h3>
           <ul id="participants" class="participants"></ul>
           <p class="form-hint" id="video-status" role="status">Al entrar, la sala buscará a la otra persona.</p>
           <div class="flex-wrap"><button type="button" class="btn btn-secondary" id="btn-enable-devices">Activar cámara y micrófono</button><button type="button" class="btn btn-secondary" id="btn-retry-video">Reintentar conexión</button><button type="button" class="btn btn-secondary" id="btn-enable-sound" hidden>Activar sonido</button></div>
@@ -107,20 +116,20 @@ const { role } = Astro.props;
       <label for="speak-input" class="form-label">Lo que dices en la consulta</label>
       <div class="flex-wrap">
         <input id="speak-input" class="form-control" style="flex: 1; min-width: 14rem;" placeholder="Escribe o dicta una frase" />
-        <button type="button" class="btn btn-secondary" id="btn-dictate" aria-pressed="false">🎙️ Dictar</button>
+        <button type="button" class="btn btn-secondary" id="btn-dictate" aria-pressed="false"><span aria-hidden="true">🎙️</span> Dictar</button>
         <button type="submit" class="btn btn-primary">Enviar a la sala</button>
       </div>
       <p class="form-hint" id="dictate-hint">Pulsa «Dictar» y habla: verás subtítulos y glosas provisionales mientras hablas. Las glosas se actualizan aproximadamente cada 2 segundos y pueden cambiar al reconocerse la frase completa.</p>
     </form>
 
     <div class="controls" role="toolbar" aria-label="Controles de la videoconsulta">
-      <button type="button" class="btn btn-secondary" data-room-action="mic" aria-pressed="true">🎙️ Micrófono <kbd>Alt+Shift+M</kbd></button>
-      <button type="button" class="btn btn-secondary" data-room-action="camera" aria-pressed="true">🎥 Cámara <kbd>Alt+Shift+V</kbd></button>
-      <button type="button" class="btn btn-secondary" data-room-action="subtitles" aria-pressed="true">💬 Subtítulos <kbd>Alt+Shift+S</kbd></button>
-      <button type="button" class="btn btn-secondary" data-room-action="transcript" aria-pressed="false">📝 Transcripción <kbd>Alt+Shift+T</kbd></button>
-      <button type="button" class="btn btn-accent" data-room-action="raiseHand">✋ Pedir la palabra <kbd>Alt+Shift+P</kbd></button>
-      <button type="button" class="btn btn-secondary" id="btn-reader" aria-pressed="false">🔊 Leer en voz alta lo que se dice</button>
-      {role === 'profesional' && <button type="button" class="btn btn-secondary" id="btn-demo-script">▶️ Guion de ejemplo</button>}
+      <button type="button" class="btn btn-secondary" data-room-action="mic" aria-pressed="true"><span aria-hidden="true">🎙️</span> Micrófono <kbd>Alt+Shift+M</kbd></button>
+      <button type="button" class="btn btn-secondary" data-room-action="camera" aria-pressed="true"><span aria-hidden="true">🎥</span> Cámara <kbd>Alt+Shift+V</kbd></button>
+      <button type="button" class="btn btn-secondary" data-room-action="subtitles" aria-pressed="true"><span aria-hidden="true">💬</span> Subtítulos <kbd>Alt+Shift+S</kbd></button>
+      <button type="button" class="btn btn-secondary" data-room-action="transcript" aria-pressed="false"><span aria-hidden="true">📝</span> Transcripción <kbd>Alt+Shift+T</kbd></button>
+      <button type="button" class="btn btn-accent" data-room-action="raiseHand"><span aria-hidden="true">✋</span> Pedir la palabra <kbd>Alt+Shift+P</kbd></button>
+      <button type="button" class="btn btn-secondary" id="btn-reader" aria-pressed="false"><span aria-hidden="true">🔊</span> Leer en voz alta lo que se dice</button>
+      {role === 'profesional' && <button type="button" class="btn btn-secondary" id="btn-demo-script"><span aria-hidden="true">▶️</span> Guion de ejemplo</button>}
     </div>
   </section>
 </div>
@@ -188,17 +197,20 @@ const { role } = Astro.props;
   .side-panel { background: var(--surface); border: 2px solid var(--border-subtle); border-radius: var(--radius); padding: 0.75rem; }
   .side-panel h3 { font-size: 1rem; margin-bottom: 0.4rem; }
   .signs-panel { border-color: var(--primary); }
-  .signs-header { justify-content: space-between; align-items: start; }
-  .signs-header > div { flex: 1 1 16rem; }
+  .signs-header { justify-content: space-between; align-items: start; gap: .65rem; }
+  .signs-header > div:first-child { flex: 1 1 16rem; }
   .signs-header .form-hint { margin: 0.25rem 0 0.6rem; }
+  .sign-playback-controls { align-items: center; }
+  .sign-speed-select { width: auto; min-width: 11rem; }
   .sign-content { display: grid; grid-template-columns: minmax(170px, 230px) minmax(0, 1fr); gap: 1rem; align-items: start; }
   @media (max-width: 540px) { .sign-content { grid-template-columns: 1fr; } }
   .sign-source { font-weight: 600; margin: 0.25rem 0 0.6rem; }
   .sign-current { font-size: 1.9rem; font-weight: 800; text-align: center; padding: 0.75rem; border-radius: var(--radius); background: var(--surface-alt); min-height: 4rem; }
   .sign-strip { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0; margin: 0.5rem 0 0; }
-  .sign-strip li { padding: 0.2rem 0.5rem; border: 2px solid var(--border-subtle); border-radius: 6px; font-weight: 700; font-size: 0.9rem; background: var(--bg); }
+  .sign-strip li { border: 2px solid var(--border-subtle); border-radius: 6px; background: var(--bg); }
   .sign-strip li.dactilologia { border-style: dashed; }
   .sign-strip li.active { border-color: var(--primary); background: var(--primary); color: var(--primary-text); }
+  .sign-gloss-btn { background: transparent; color: inherit; border: 0; border-radius: 4px; padding: 0.25rem 0.6rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; }
   .spelling { margin-top: .9rem; padding-top: .7rem; border-top: 1px solid var(--border-subtle); }
   .spelling h4 { margin: 0; }
   .spelling .form-hint { margin: .3rem 0; }
@@ -374,16 +386,26 @@ const { role } = Astro.props;
       });
     }
 
+    function ensureParticipant(partRole: Role, name?: string, status: 'esperando' | 'conectado' = 'esperando'): Participant | undefined {
+      let existing = participants.find((x) => x.key === partRole);
+      if (!existing && partRole === 'interprete') {
+        existing = { key: 'interprete', name: name || interp?.fullName || 'Intérprete LSEc', avatar: '🤟', status, supports: [] };
+        participants.push(existing);
+      }
+      return existing;
+    }
+
     function renderParticipants() {
       $('participants').innerHTML = participants
-        .map((p) => `<li><span>${p.avatar} <strong>${esc(p.name)}</strong></span><span class="badge ${p.status === 'conectado' ? 'badge-success' : 'badge-warning'}">${p.status}</span></li>`)
+        .map((p) => `<li><span><span aria-hidden="true">${p.avatar}</span> <strong>${esc(p.name)}</strong></span><span class="badge ${p.status === 'conectado' ? 'badge-success' : 'badge-warning'}">${p.status}</span></li>`)
         .join('');
       // RF-12: avisar si algún apoyo requerido no está activo
       const warnings: string[] = [];
       if (patient?.supports.includes('subtitles') && !subtitlesOn) warnings.push('El paciente necesita subtítulos y están desactivados.');
+      if (patient?.supports.includes('interpreter') && !signsOn) warnings.push('El paciente utiliza apoyo visual de glosas y está oculto.');
       const box = $('support-warning');
       box.hidden = warnings.length === 0;
-      box.textContent = warnings.length ? `⚠️ ${warnings.join(' ')}` : '';
+      box.innerHTML = warnings.length ? `<span aria-hidden="true">⚠️</span> ${esc(warnings.join(' '))}` : '';
     }
 
     function renderTurn() {
@@ -409,8 +431,27 @@ const { role } = Astro.props;
 
     let signTimer = 0;
     let lastSigns: Traduccion | null = null;
+    let currentGlosas: Traduccion['oraciones'][number]['glosas'] = [];
+    let signIndex = 0;
+    let signsPaused = false;
     let spellingTimer = 0;
     let lastSpelling = '';
+    let spellingTokensList: string[] = [];
+    let spellingIndex = 0;
+    let signExpression: 'neutro' | 'abierta' | 'cerrada' | 'alerta' = 'neutro';
+
+    const pauseBtn = $<HTMLButtonElement>('btn-pause-signs');
+    const speedSel = $<HTMLSelectElement>('sign-speed');
+    const signSpeed = () => {
+      const rate = Number(speedSel?.value || '1');
+      return rate > 0 ? rate : 1;
+    };
+    function syncPauseBtn() {
+      const hasPlayback = Boolean(lastSigns && currentGlosas.length);
+      pauseBtn.disabled = !hasPlayback;
+      pauseBtn.setAttribute('aria-pressed', String(signsPaused));
+      pauseBtn.textContent = signsPaused ? 'Continuar' : 'Pausar';
+    }
     function showHand(letter?: string) {
       const hand = $('avatar-letter-hand');
       const drawing = letter ? experimentalHandSvg(letter) : null;
@@ -419,59 +460,149 @@ const { role } = Astro.props;
       hand.dataset.motion = letter && drawing ? HAND_POSES[letter].motion || '' : '';
       $('avatar-letter-status').textContent = drawing ? `Letra ${letter} · dibujo sin validar` : 'Esperando una letra';
     }
+    function stepSpelling() {
+      window.clearTimeout(spellingTimer);
+      if (signsPaused || !spellingTokensList.length || spellingIndex >= spellingTokensList.length) return;
+      $('spelling-current').textContent = `Letra: ${spellingTokensList[spellingIndex]}`;
+      showHand(spellingTokensList[spellingIndex]);
+      spellingIndex += 1;
+      if (spellingIndex < spellingTokensList.length) {
+        spellingTimer = window.setTimeout(stepSpelling, Math.round(850 / signSpeed()));
+      }
+    }
     function showSpelling(text: string, provisional = false) {
       window.clearTimeout(spellingTimer);
       if (!provisional) lastSpelling = text;
       const tokens = spellingTokens(text);
       const shown = tokens.slice(0, 180);
+      spellingTokensList = shown;
+      spellingIndex = 0;
       $('spelling-sequence').textContent = shown.join(' · ') + (tokens.length > shown.length ? ' …' : '');
       if (!shown.length) { $('spelling-current').textContent = 'Sin letras para mostrar'; showHand(); return; }
       if (provisional) { $('spelling-current').textContent = `Provisional: ${shown[shown.length - 1]}`; showHand(shown[shown.length - 1]); return; }
       if (loadAccessibilityState().reduceMotion) { $('spelling-current').textContent = `Primera letra: ${shown[0]}`; showHand(shown[0]); return; }
-      let index = 0;
-      const next = () => {
-        $('spelling-current').textContent = `Letra: ${shown[index]}`;
-        showHand(shown[index]);
-        index += 1;
-        if (index < shown.length) spellingTimer = window.setTimeout(next, 850);
-      };
-      next();
+      if (!signsPaused) stepSpelling();
     }
-    const avatarPoses: Record<string, string> = { HOLA: 'hola', GRACIAS: 'gracias', DOLOR: 'dolor', AGUA: 'agua' };
-    function showAvatar(glosa?: string) {
+    const avatarPoses: Record<string, string> = {
+      HOLA: 'hola', 'BUENOS-DÍAS': 'hola', 'BUENAS-TARDES': 'hola', 'ADIÓS': 'hola',
+      GRACIAS: 'gracias',
+      DOLOR: 'dolor', 'DOLOR-CABEZA': 'dolor', 'DOLOR-GARGANTA': 'dolor', 'DOLOR-ESTÓMAGO': 'dolor', 'DOLOR-PECHO': 'dolor',
+      AGUA: 'agua', BEBER: 'agua',
+      'SÍ': 'si',
+      NO: 'no',
+      PASTILLA: 'tomar', MEDICINA: 'tomar', TOMAR: 'tomar', DOSIS: 'tomar', JARABE: 'tomar', GOTAS: 'tomar', APLICAR: 'tomar', COMER: 'tomar', DESAYUNO: 'tomar', ALMUERZO: 'tomar', CENA: 'tomar',
+      FIEBRE: 'cabeza', CABEZA: 'cabeza', MAREO: 'cabeza',
+      GARGANTA: 'garganta', TOS: 'garganta', RESPIRAR: 'garganta', 'RESPIRAR DIFÍCIL': 'garganta', PECHO: 'garganta',
+      URGENCIA: 'urgencia', 'AHORA-MISMO': 'urgencia',
+      DESCANSAR: 'descansar', DORMIR: 'descansar',
+      ENTENDER: 'entender', SABER: 'entender', RECORDAR: 'entender',
+      AYUDAR: 'ayudar', REPETIR: 'ayudar', ESPERAR: 'ayudar',
+      'MÉDICO': 'medico', ENFERMERA: 'medico', CONSULTA: 'medico', HOSPITAL: 'medico', CONTROL: 'medico', CITA: 'medico', RECETA: 'medico',
+    };
+    function expressionFor(t: Traduccion): 'neutro' | 'abierta' | 'cerrada' | 'alerta' {
+      const hasUrgent = t.oraciones.some((o) => o.glosas.some((g) => g.glosa === 'URGENCIA' || g.glosa === 'AHORA-MISMO' || g.glosa === 'RESPIRAR DIFÍCIL'));
+      if (hasUrgent) return 'alerta';
+      const q = t.oraciones.find((o) => o.pregunta)?.pregunta;
+      return q === 'abierta' ? 'abierta' : q === 'cerrada' ? 'cerrada' : 'neutro';
+    }
+    function showAvatar(glosa?: string, expression: 'neutro' | 'abierta' | 'cerrada' | 'alerta' = 'neutro') {
       const pose = glosa ? avatarPoses[glosa] : undefined;
       $('sign-avatar').dataset.pose = pose || 'reposo';
+      $('sign-avatar').dataset.expression = glosa ? expression : 'neutro';
       $('avatar-status').textContent = !glosa ? 'Esperando una frase.' : pose
         ? `Movimiento ilustrativo: ${glosa}.`
         : `Sin movimiento de demostración para «${glosa}».`;
     }
+    function renderGlossAt(index: number) {
+      const g = currentGlosas[index];
+      if (!g) return;
+      document.querySelectorAll('#sign-strip li').forEach((li) => li.classList.toggle('active', Number((li as HTMLElement).dataset.i) === index));
+      $('sign-current').textContent = `${g.pictograma && PICTO[g.pictograma] ? PICTO[g.pictograma] + ' ' : ''}${g.glosa}`;
+      showAvatar(g.glosa, signExpression);
+    }
+    function stepSigns() {
+      window.clearTimeout(signTimer);
+      if (signsPaused || !currentGlosas.length || signIndex >= currentGlosas.length) return;
+      renderGlossAt(signIndex);
+      const g = currentGlosas[signIndex];
+      signIndex += 1;
+      if (signIndex < currentGlosas.length) {
+        signTimer = window.setTimeout(stepSigns, Math.round(g.duracionMs / signSpeed()));
+      }
+    }
     function showSigns(t: Traduccion, provisional = false) {
       window.clearTimeout(signTimer);
-      if (!provisional) lastSigns = t;
+      if (!provisional) {
+        lastSigns = t;
+        signsPaused = false;
+      }
       const glosas = t.oraciones.flatMap((o) => o.glosas);
+      currentGlosas = glosas;
+      signIndex = 0;
+      signExpression = expressionFor(t);
       ($('btn-replay-signs') as HTMLButtonElement).disabled = provisional || !glosas.length;
+      if (provisional || !glosas.length) pauseBtn.disabled = true;
+      else syncPauseBtn();
       $('sign-strip').innerHTML = glosas
-        .map((g, i) => `<li class="${g.tipo}" data-i="${i}">${g.pictograma && PICTO[g.pictograma] ? `${PICTO[g.pictograma]} ` : ''}${esc(g.glosa)}</li>`)
+        .map((g, i) => `<li class="${g.tipo}" data-i="${i}"><button type="button" class="sign-gloss-btn" data-gloss-index="${i}" title="Ver glosa ${esc(g.glosa)}">${g.pictograma && PICTO[g.pictograma] ? `<span aria-hidden="true">${PICTO[g.pictograma]}</span>` : ''}${esc(g.glosa)}</button></li>`)
         .join('');
       const expr = t.oraciones.map((o) => o.expresionFacial).filter(Boolean);
       $('sign-expression').textContent = expr.length ? `Expresión facial: ${expr.join(' ')}` : '';
       $('sign-meta').textContent = provisional ? 'Glosas provisionales: pueden cambiar mientras se reconoce la voz.' : 'Glosas generadas por reglas; pueden contener errores.';
       if (provisional || loadAccessibilityState().reduceMotion || !glosas.length) {
         $('sign-current').textContent = t.textoGlosado || '—';
-        showAvatar(glosas[glosas.length - 1]?.glosa);
+        showAvatar(glosas[glosas.length - 1]?.glosa, signExpression);
+        if (!provisional) {
+          pauseBtn.disabled = true;
+        }
         return;
       }
-      let i = 0;
-      const step = () => {
-        document.querySelectorAll('#sign-strip li').forEach((li) => li.classList.toggle('active', Number((li as HTMLElement).dataset.i) === i));
-        const g = glosas[i];
-        $('sign-current').textContent = `${g.pictograma && PICTO[g.pictograma] ? PICTO[g.pictograma] + ' ' : ''}${g.glosa}`;
-        showAvatar(g.glosa);
-        i += 1;
-        if (i < glosas.length) signTimer = window.setTimeout(step, g.duracionMs);
-      };
-      step();
+      stepSigns();
     }
+    $('sign-strip').addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-gloss-index]');
+      if (!btn) return;
+      const idx = Number(btn.dataset.glossIndex);
+      if (Number.isNaN(idx) || !currentGlosas[idx]) return;
+      window.clearTimeout(signTimer);
+      window.clearTimeout(spellingTimer);
+      signsPaused = true;
+      signIndex = Math.min(idx + 1, currentGlosas.length);
+      renderGlossAt(idx);
+      const firstLetter = spellingTokens(currentGlosas[idx].original || currentGlosas[idx].glosa)[0];
+      if (firstLetter) showHand(firstLetter);
+      syncPauseBtn();
+      announce(`Mostrando glosa ${currentGlosas[idx].glosa}.`);
+    });
+    pauseBtn.addEventListener('click', () => {
+      if (!lastSigns) return;
+      signsPaused = !signsPaused;
+      syncPauseBtn();
+      if (signsPaused) {
+        window.clearTimeout(signTimer);
+        window.clearTimeout(spellingTimer);
+        announce('Reproducción de glosas en pausa.');
+      } else {
+        if (signIndex >= currentGlosas.length) signIndex = 0;
+        if (spellingIndex >= spellingTokensList.length) spellingIndex = 0;
+        stepSigns();
+        stepSpelling();
+        announce('Reproducción de glosas reanudada.');
+      }
+    });
+    speedSel.addEventListener('change', () => {
+      announce(`Velocidad de glosas ajustada.`);
+      if (!signsPaused && lastSigns) {
+        if (signIndex < currentGlosas.length) {
+          window.clearTimeout(signTimer);
+          signTimer = window.setTimeout(stepSigns, Math.round(750 / signSpeed()));
+        }
+        if (spellingIndex < spellingTokensList.length) {
+          window.clearTimeout(spellingTimer);
+          spellingTimer = window.setTimeout(stepSpelling, Math.round(850 / signSpeed()));
+        }
+      }
+    });
     $('btn-replay-signs').addEventListener('click', () => {
       if (lastSigns) showSigns(lastSigns);
       if (lastSpelling) showSpelling(lastSpelling);
@@ -576,7 +707,7 @@ const { role } = Astro.props;
         renderProfessionalTurnControls();
       }
       if (ev.tipo === 'presencia') {
-        const p = participants.find((x) => x.key === ev.rol);
+        const p = ensureParticipant(ev.rol as Role, ev.nombre, ev.estado === 'conectado' ? 'conectado' : 'esperando');
         if (p && p.key !== role) {
           p.status = ev.estado === 'conectado' ? 'conectado' : 'esperando';
           p.name = ev.nombre || p.name;
@@ -652,8 +783,8 @@ const { role } = Astro.props;
           connection, role, name: me.name,
           onStream(remoteRole, remote) { if (remote) remoteStreams.set(remoteRole, remote); else remoteStreams.delete(remoteRole); renderTiles(); },
           onPeer(remoteRole, name, connected) {
-            const participant = participants.find((p) => p.key === remoteRole && p.key !== role);
-            if (!participant) return;
+            const participant = ensureParticipant(remoteRole, name, connected ? 'conectado' : 'esperando');
+            if (!participant || participant.key === role) return;
             participant.status = connected ? 'conectado' : 'esperando';
             participant.name = name || participant.name;
             renderTiles(); renderParticipants();
@@ -730,10 +861,10 @@ const { role } = Astro.props;
           if (partial.trim()) connection?.send({ tipo: 'parcial', hablante: me.name, texto: partial.trim() });
         };
         rec.onerror = (ev) => { $('dictate-hint').textContent = `No se pudo reconocer la voz (${ev.error}). Comprueba el permiso del micrófono y vuelve a intentarlo.`; };
-        rec.onend = () => { connection?.send({ tipo: 'parcial', hablante: me.name, texto: '' }); rec = null; dictBtn.setAttribute('aria-pressed', 'false'); dictBtn.textContent = '🎙️ Dictar'; };
+        rec.onend = () => { connection?.send({ tipo: 'parcial', hablante: me.name, texto: '' }); rec = null; dictBtn.setAttribute('aria-pressed', 'false'); dictBtn.innerHTML = '<span aria-hidden="true">🎙️</span> Dictar'; };
         rec.start();
         dictBtn.setAttribute('aria-pressed', 'true');
-        dictBtn.textContent = '⏹ Detener dictado';
+        dictBtn.innerHTML = '<span aria-hidden="true">⏹</span> Detener dictado';
         announce('Dictado activo: lo que digas se envía como subtítulo.');
       });
     }

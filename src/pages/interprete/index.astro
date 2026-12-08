@@ -29,7 +29,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     <form method="dialog" id="reject-form" novalidate>
       <div class="form-group">
         <label class="form-label" for="reject-reason">Motivo *</label>
-        <select id="reject-reason" class="form-control">
+        <select id="reject-reason" class="form-control" aria-required="true">
           <option value="">Elige un motivo</option>
           <option>No estoy disponible en ese horario</option>
           <option>Tengo otra sesión a la misma hora</option>

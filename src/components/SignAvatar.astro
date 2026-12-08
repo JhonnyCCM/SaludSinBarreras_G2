@@ -1,4 +1,4 @@
-<div class="sign-avatar-card" id="sign-avatar" data-pose="reposo">
+<div class="sign-avatar-card" id="sign-avatar" data-pose="reposo" data-expression="neutro">
   <div class="sign-avatar-heading"><strong>Personaje animado</strong><span>Prototipo</span></div>
   <svg class="sign-avatar-art" viewBox="0 0 300 310" aria-hidden="true" focusable="false">
     <defs>
@@ -6,18 +6,24 @@
       <linearGradient id="avatar-shirt" x2="1" y2="1"><stop stop-color="#058ca1"/><stop offset="1" stop-color="#075a76"/></linearGradient>
       <linearGradient id="avatar-skin" x2="1" y2="1"><stop stop-color="#f7c3a2"/><stop offset="1" stop-color="#dd9574"/></linearGradient>
     </defs>
-    <rect width="300" height="310" rx="18" fill="url(#avatar-bg)"/>
+    <rect class="avatar-bg-rect" width="300" height="310" rx="18" fill="url(#avatar-bg)"/>
     <circle cx="150" cy="133" r="113" fill="#fff" opacity=".36"/>
-    <path d="M95 119 Q89 57 117 36 Q148 13 181 37 Q211 58 204 119 L194 149 L106 149Z" fill="#43271f"/>
     <path d="M76 300 L82 218 Q88 178 124 166 L176 166 Q211 177 218 218 L224 300Z" fill="url(#avatar-shirt)"/>
     <path d="M126 143 L124 174 Q150 195 176 174 L174 143" fill="url(#avatar-skin)"/>
     <path d="M122 170 Q150 192 178 170 L173 190 Q150 206 127 190Z" fill="#e9fbfb"/>
-    <ellipse cx="150" cy="96" rx="47" ry="58" fill="url(#avatar-skin)"/>
-    <path d="M103 89 Q99 28 151 26 Q199 24 199 83 Q179 75 168 54 Q140 75 103 89Z" fill="#4b2b20"/>
-    <path d="M117 86 Q128 80 138 86 M162 86 Q173 80 183 86" fill="none" stroke="#6d3928" stroke-width="3" stroke-linecap="round"/>
-    <ellipse cx="129" cy="96" rx="7" ry="5" fill="#fff"/><ellipse cx="171" cy="96" rx="7" ry="5" fill="#fff"/>
-    <circle cx="129" cy="96" r="3.3" fill="#304d45"/><circle cx="171" cy="96" r="3.3" fill="#304d45"/>
-    <path d="M145 112 Q150 115 155 112 M139 127 Q150 135 161 127" fill="none" stroke="#98574b" stroke-width="2.5" stroke-linecap="round"/>
+    <g class="avatar-head">
+      <path d="M95 119 Q89 57 117 36 Q148 13 181 37 Q211 58 204 119 L194 149 L106 149Z" fill="#43271f"/>
+      <ellipse cx="150" cy="96" rx="47" ry="58" fill="url(#avatar-skin)"/>
+      <path d="M103 89 Q99 28 151 26 Q199 24 199 83 Q179 75 168 54 Q140 75 103 89Z" fill="#4b2b20"/>
+      <g class="avatar-brows">
+        <path class="avatar-brow avatar-brow-left" d="M117 86 Q128 80 138 86" fill="none" stroke="#6d3928" stroke-width="3" stroke-linecap="round"/>
+        <path class="avatar-brow avatar-brow-right" d="M162 86 Q173 80 183 86" fill="none" stroke="#6d3928" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <ellipse cx="129" cy="96" rx="7" ry="5" fill="#fff"/><ellipse cx="171" cy="96" rx="7" ry="5" fill="#fff"/>
+      <circle cx="129" cy="96" r="3.3" fill="#304d45"/><circle cx="171" cy="96" r="3.3" fill="#304d45"/>
+      <path d="M145 112 Q150 115 155 112" fill="none" stroke="#98574b" stroke-width="2.5" stroke-linecap="round"/>
+      <path class="avatar-mouth" d="M139 127 Q150 135 161 127" fill="none" stroke="#98574b" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
     <g class="avatar-arm avatar-arm-left">
       <path d="M92 190 Q72 190 69 218 L68 255 Q70 272 85 273 Q100 272 102 255 L104 214" fill="url(#avatar-shirt)"/>
       <path d="M69 247 Q67 264 84 268 Q100 267 103 250 L119 218 L102 210Z" fill="url(#avatar-skin)"/>
@@ -57,20 +63,67 @@
   @keyframes letter-zigzag { 0%, 100% { transform: translate(-6px, -4px); } 33% { transform: translate(6px, -4px); } 66% { transform: translate(-6px, 4px); } }
   .sign-avatar-status { margin: .4rem 0; font-weight: 700; font-size: .9rem; }
   .sign-avatar-note { margin: 0; font-size: .8rem; line-height: 1.4; }
-  .avatar-arm { transform-box: view-box; }
+  .avatar-arm, .avatar-head, .avatar-brows, .avatar-brow { transform-box: view-box; }
+  .avatar-head { transform-origin: 150px 115px; transition: transform 0.25s ease; }
+  .avatar-brows { transform-origin: 150px 83px; transition: transform 0.25s ease; }
   .avatar-arm-left { transform-origin: 92px 190px; }
   .avatar-arm-right { transform-origin: 208px 190px; }
+  /* Expresiones faciales no manuales (preguntas y alertas) */
+  [data-expression="cerrada"] .avatar-brows { transform: translateY(-5px); }
+  [data-expression="cerrada"] .avatar-head { transform: rotate(3deg) translateY(2px); }
+  [data-expression="abierta"] .avatar-brow-left { transform: rotate(10deg) translateY(3px); transform-origin: 128px 83px; }
+  [data-expression="abierta"] .avatar-brow-right { transform: rotate(-10deg) translateY(3px); transform-origin: 172px 83px; }
+  [data-expression="alerta"] .avatar-brows { transform: translateY(-4px) scaleY(1.1); }
+  /* Poses ilustrativas */
   [data-pose="hola"] .avatar-arm-right { animation: hello 1.15s ease-in-out infinite alternate; }
   [data-pose="gracias"] .avatar-arm-right { animation: thanks 1.25s ease-in-out infinite alternate; }
   [data-pose="dolor"] .avatar-arm-left { animation: pain-left 1.1s ease-in-out infinite alternate; }
   [data-pose="dolor"] .avatar-arm-right { animation: pain-right 1.1s ease-in-out infinite alternate; }
   [data-pose="agua"] .avatar-arm-right { animation: water 1.2s ease-in-out infinite alternate; }
+  [data-pose="si"] .avatar-head { animation: nod 1s ease-in-out infinite alternate; }
+  [data-pose="si"] .avatar-arm-right { animation: affirm 1s ease-in-out infinite alternate; }
+  [data-pose="no"] .avatar-head { animation: shake 0.9s ease-in-out infinite alternate; }
+  [data-pose="no"] .avatar-arm-right { animation: wave-no 0.9s ease-in-out infinite alternate; }
+  [data-pose="tomar"] .avatar-arm-right { animation: drink-med 1.15s ease-in-out infinite alternate; }
+  [data-pose="cabeza"] .avatar-arm-right { animation: forehead 1.15s ease-in-out infinite alternate; }
+  [data-pose="garganta"] .avatar-arm-right { animation: throat 1.15s ease-in-out infinite alternate; }
+  [data-pose="urgencia"] .avatar-arm-left { animation: alert-left 0.85s ease-in-out infinite alternate; }
+  [data-pose="urgencia"] .avatar-arm-right { animation: alert-right 0.85s ease-in-out infinite alternate; }
+  [data-pose="descansar"] .avatar-arm-left { animation: rest-left 1.4s ease-in-out infinite alternate; }
+  [data-pose="descansar"] .avatar-arm-right { animation: rest-right 1.4s ease-in-out infinite alternate; }
+  [data-pose="entender"] .avatar-arm-right { animation: think-head 1.2s ease-in-out infinite alternate; }
+  [data-pose="ayudar"] .avatar-arm-left { animation: help-left 1.2s ease-in-out infinite alternate; }
+  [data-pose="ayudar"] .avatar-arm-right { animation: help-right 1.2s ease-in-out infinite alternate; }
+  [data-pose="medico"] .avatar-arm-right { animation: pulse-med 1.15s ease-in-out infinite alternate; }
+  [data-pose="medico"] .avatar-arm-left { animation: hold-wrist 1.15s ease-in-out infinite alternate; }
   @keyframes hello { from { transform: rotate(-65deg); } to { transform: rotate(-97deg); } }
   @keyframes thanks { from { transform: rotate(-62deg); } to { transform: rotate(-105deg); } }
   @keyframes pain-left { from { transform: rotate(35deg); } to { transform: rotate(65deg); } }
   @keyframes pain-right { from { transform: rotate(-35deg); } to { transform: rotate(-65deg); } }
   @keyframes water { from { transform: rotate(-20deg); } to { transform: rotate(-73deg); } }
-  @media (prefers-reduced-motion: reduce) { .avatar-arm, .avatar-letter-hand { animation: none !important; } }
-  :global(html[data-reduce-motion='true']) .avatar-arm { animation: none !important; }
-  :global(html[data-reduce-motion='true']) .avatar-letter-hand { animation: none !important; }
+  @keyframes nod { from { transform: translateY(-4px); } to { transform: translateY(6px); } }
+  @keyframes affirm { from { transform: rotate(-25deg); } to { transform: rotate(-55deg); } }
+  @keyframes shake { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+  @keyframes wave-no { from { transform: rotate(-42deg); } to { transform: rotate(-68deg); } }
+  @keyframes drink-med { from { transform: rotate(-30deg); } to { transform: rotate(-84deg); } }
+  @keyframes forehead { from { transform: rotate(-55deg); } to { transform: rotate(-92deg); } }
+  @keyframes throat { from { transform: rotate(-18deg); } to { transform: rotate(-52deg); } }
+  @keyframes alert-left { from { transform: rotate(68deg); } to { transform: rotate(102deg); } }
+  @keyframes alert-right { from { transform: rotate(-68deg); } to { transform: rotate(-102deg); } }
+  @keyframes rest-left { from { transform: rotate(45deg); } to { transform: rotate(72deg); } }
+  @keyframes rest-right { from { transform: rotate(-45deg); } to { transform: rotate(-72deg); } }
+  @keyframes think-head { from { transform: rotate(-52deg); } to { transform: rotate(-86deg); } }
+  @keyframes help-left { from { transform: rotate(22deg); } to { transform: rotate(48deg); } }
+  @keyframes help-right { from { transform: rotate(-22deg); } to { transform: rotate(-48deg); } }
+  @keyframes pulse-med { from { transform: rotate(-28deg); } to { transform: rotate(-48deg); } }
+  @keyframes hold-wrist { from { transform: rotate(18deg); } to { transform: rotate(32deg); } }
+  :global(html[data-contrast="high"]) .sign-avatar-card { background: #0a0a0a; border-color: #00ffff; color: #ffffff; }
+  :global(html[data-contrast="high"]) .sign-avatar-heading span { background: #161616; color: #ffff00; border: 1px solid #ffff00; }
+  :global(html[data-contrast="high"]) .hand-preview { background: #000000; border-color: #00ffff; color: #ffffff; }
+  :global(html[data-contrast="high"]) .avatar-bg-rect { fill: #161616; stroke: #00ffff; stroke-width: 2; }
+  @media (prefers-reduced-motion: reduce) { .avatar-arm, .avatar-head, .avatar-brows, .avatar-letter-hand { animation: none !important; transition: none !important; } }
+  :global(html[data-reduce-motion='true']) .avatar-arm,
+  :global(html[data-reduce-motion='true']) .avatar-head,
+  :global(html[data-reduce-motion='true']) .avatar-brows,
+  :global(html[data-reduce-motion='true']) .avatar-letter-hand { animation: none !important; transition: none !important; }
 </style>

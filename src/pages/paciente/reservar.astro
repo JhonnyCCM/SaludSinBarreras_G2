@@ -13,14 +13,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   <form id="book-form" class="card" novalidate>
     <div class="form-group">
       <label class="form-label" for="book-prof">1. Profesional y especialidad *</label>
-      <select class="form-control" id="book-prof"></select>
+      <select class="form-control" id="book-prof" aria-required="true"></select>
     </div>
 
     <div id="book-type-note" class="alert-box mb-2"></div>
 
     <fieldset class="choice-group">
       <legend class="form-label">2. Día *</legend>
-      <div id="book-dates" class="choice-grid" role="radiogroup" aria-label="Días con horario disponible"></div>
+      <div id="book-dates" class="choice-grid" role="radiogroup" aria-required="true" aria-label="Días con horario disponible"></div>
     </fieldset>
 
     <fieldset class="choice-group mt-2">
@@ -31,17 +31,21 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
     <div class="form-group mt-2">
       <label class="form-label" for="book-reason">Motivo de la consulta *</label>
-      <textarea class="form-control" id="book-reason" rows="3" aria-describedby="book-reason-hint"></textarea>
+      <textarea class="form-control" id="book-reason" rows="3" aria-required="true" aria-describedby="book-reason-hint"></textarea>
       <span class="form-hint" id="book-reason-hint">En pocas palabras. Ejemplo: dolor de garganta desde hace 3 días.</span>
     </div>
 
-    <button type="submit" class="btn btn-primary">4. Revisar y confirmar</button>
+    <div class="flex-wrap mt-2">
+      <button type="submit" class="btn btn-primary">4. Revisar y confirmar</button>
+      <button type="button" class="btn btn-secondary" id="book-clear">Limpiar motivo</button>
+      <a class="btn btn-secondary" href="/paciente">Cancelar</a>
+    </div>
   </form>
 
   <section id="book-done" class="card" hidden>
     <div class="alert-box success" role="status" tabindex="-1" id="book-done-msg"></div>
     <div class="flex-wrap mt-2">
-      <a class="btn btn-primary" id="book-questions-link" href="/paciente/preguntas">❓ Preparar mis preguntas</a>
+      <a class="btn btn-primary" id="book-questions-link" href="/paciente/preguntas"><span aria-hidden="true">❓</span> Preparar mis preguntas</a>
       <a class="btn btn-secondary" href="/paciente">Volver a mi panel</a>
     </div>
   </section>
@@ -60,7 +64,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   import { formatDate } from '../../lib/data/db';
   import { CONSULT_TYPE_LABELS, professionals, type ConsultType } from '../../lib/data/professionals';
   import { autosaveForm, clearDraft } from '../../lib/autosave';
-  import { esc, rules, validateForm, valueOf } from '../../lib/forms';
+  import { esc, rules, setFieldError, validateForm, valueOf } from '../../lib/forms';
   import { confirmReview } from '../../lib/review';
   import { requireRole } from '../../lib/session';
   import { getPatient } from '../../lib/store';
@@ -110,6 +114,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       const box = document.getElementById('book-slots')!;
       const statusEl = document.getElementById('slot-status');
       box.setAttribute('role', 'radiogroup');
+      box.setAttribute('aria-required', 'true');
       box.setAttribute('aria-label', date ? `Horas libres el ${formatDate(date)}` : 'Horas libres');
       box.innerHTML = slots.length
         ? slots.map((s) => radio('book-slot', s, s, current === s)).join('')
@@ -130,6 +135,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     profSel.addEventListener('change', () => {
       renderNote();
       renderDates();
+    });
+    document.getElementById('book-clear')!.addEventListener('click', () => {
+      const reason = document.getElementById('book-reason') as HTMLTextAreaElement;
+      reason.value = '';
+      setFieldError(reason, '');
+      reason.focus();
+      announce('Motivo limpiado.');
     });
 
     form.addEventListener('submit', async (e) => {
@@ -171,7 +183,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       const done = document.getElementById('book-done')!;
       done.hidden = false;
       const msg = document.getElementById('book-done-msg')!;
-      msg.innerHTML = `<strong>✅ Cita reservada:</strong> ${esc(formatDate(date))} a las ${esc(time)} con ${esc(prof.name)}. Te avisaremos cuando la confirme.`;
+      msg.innerHTML = `<strong><span aria-hidden="true">✅</span> Cita reservada:</strong> ${esc(formatDate(date))} a las ${esc(time)} con ${esc(prof.name)}. Te avisaremos cuando la confirme.`;
       msg.focus();
       (document.getElementById('book-questions-link') as HTMLAnchorElement).href = `/paciente/preguntas?cita=${apt.id}`;
       triggerVisualAlert(`Cita reservada para el ${formatDate(date)} a las ${time}.`, { speak: patient.supports.includes('tts') });

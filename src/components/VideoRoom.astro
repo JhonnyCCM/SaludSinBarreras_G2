@@ -52,54 +52,57 @@ const { role } = Astro.props;
       <h2 id="room-title">Videoconsulta</h2>
       <span class="badge" id="room-mode-badge"></span>
       <span class="badge badge-info" id="turn-indicator" role="status">Turno de palabra: libre</span>
-      <button type="button" class="btn btn-secondary" data-room-action="signs" aria-pressed="false" aria-controls="signs-panel"><span aria-hidden="true">🤟</span> Mostrar u ocultar apoyo visual <kbd>Alt+Shift+I</kbd></button>
+      <button type="button" class="btn btn-secondary" data-room-action="signs" aria-pressed="false" aria-controls="signs-panel signs-glosses"><span aria-hidden="true">🤟</span> Mostrar u ocultar apoyo visual <kbd>Alt+Shift+I</kbd></button>
     </div>
 
     <div id="support-warning" class="alert-box warning mb-2" role="alert" hidden></div>
+    <div id="signing-banner" class="signing-banner mb-2" role="status" hidden></div>
 
     <div class="room-layout">
       <div class="stage">
         <div class="tiles" id="tiles"></div>
         <div class="subtitle-bar" id="subtitle-bar" role="region" aria-label="Subtítulo en vivo actual"><span id="subtitle-text">Los subtítulos aparecerán aquí.</span></div>
-        <section class="side-panel signs-panel" id="signs-panel" aria-labelledby="signs-title" hidden>
-          <div class="flex-wrap signs-header">
-            <div><h3 id="signs-title"><span aria-hidden="true">🤟</span> Apoyo visual: glosas y personaje</h3>
-              <p class="form-hint">El personaje muestra movimientos de demostración. No son señas verificadas ni traducen la consulta.</p></div>
-            <div class="flex-wrap sign-playback-controls">
-              <button type="button" class="btn btn-secondary" id="btn-pause-signs" aria-pressed="false" disabled>Pausar</button>
-              <button type="button" class="btn btn-secondary" id="btn-replay-signs" disabled>Repetir última frase</button>
-              <label class="sr-only" for="sign-speed">Velocidad de las glosas</label>
-              <select id="sign-speed" class="form-control sign-speed-select">
-                <option value="0.7">Velocidad lenta (0.7×)</option>
-                <option value="1" selected>Velocidad normal (1×)</option>
-                <option value="1.3">Velocidad rápida (1.3×)</option>
-              </select>
-            </div>
-          </div>
-          <div class="sign-content">
-            <SignAvatar />
-            <div>
-              <p id="sign-source" class="sign-source">Para comenzar, escribe una frase y pulsa «Enviar a la sala», o pulsa «Dictar» y habla.</p>
-              <div id="sign-current" class="sign-current" role="region" aria-label="Glosa actual">Esperando una frase</div>
-              <ol id="sign-strip" class="sign-strip" aria-label="Glosas de la última frase"></ol>
-              <section class="spelling" aria-labelledby="spelling-title">
-                <h4 id="spelling-title">Deletreo de la frase</h4>
-                <p class="form-hint">La mano muestra dibujos experimentales de cada letra. Estas posiciones aún necesitan validación en LSEC.</p>
-                <p id="spelling-current" class="spelling-current">Esperando una frase</p>
-                <p id="spelling-sequence" class="spelling-sequence"></p>
-                <a href="https://repositorio.espe.edu.ec/server/api/core/bitstreams/6aa1b2b2-6d76-4781-949e-009db5a6576f/content#page=37" target="_blank" rel="noopener noreferrer">Consultar el alfabeto de referencia</a>
-              </section>
-              <p id="sign-expression" class="form-hint"></p>
-              <p id="sign-meta" class="form-hint"></p>
-            </div>
-          </div>
-        </section>
       </div>
+
+      <section class="side-panel signs-panel" id="signs-panel" aria-labelledby="signs-title" hidden>
+        <div class="flex-wrap signs-header">
+          <div class="signs-lead"><h3 id="signs-title"><span aria-hidden="true">🤟</span> Apoyo visual: glosas y personaje</h3>
+            <p class="form-hint">El personaje muestra movimientos de demostración. No son señas verificadas ni traducen la consulta.</p></div>
+          <div class="flex-wrap sign-playback-controls">
+            <button type="button" class="btn btn-secondary" id="btn-pause-signs" aria-pressed="false" disabled>Pausar</button>
+            <button type="button" class="btn btn-secondary" id="btn-replay-signs" disabled>Repetir última frase</button>
+            <label class="sr-only" for="sign-speed">Velocidad de las glosas</label>
+            <select id="sign-speed" class="form-control sign-speed-select">
+              <option value="0.7">Velocidad lenta (0.7×)</option>
+              <option value="1" selected>Velocidad normal (1×)</option>
+              <option value="1.3">Velocidad rápida (1.3×)</option>
+            </select>
+          </div>
+        </div>
+        <div class="sign-content">
+          <SignAvatar />
+        </div>
+      </section>
 
       <aside class="side">
         <section class="side-panel" id="transcript-panel" aria-labelledby="transcript-title">
           <h3 id="transcript-title"><span aria-hidden="true">📝</span> Transcripción</h3>
           <ol id="transcript-list" class="transcript-list"></ol>
+        </section>
+
+        <section class="side-panel signs-glosses" id="signs-glosses" aria-label="Glosas y deletreo" hidden>
+          <p id="sign-source" class="sign-source">Para comenzar, escribe una frase y pulsa «Enviar a la sala», o pulsa «Dictar» y habla.</p>
+          <div id="sign-current" class="sign-current" role="region" aria-label="Glosa actual">Esperando una frase</div>
+          <ol id="sign-strip" class="sign-strip" aria-label="Glosas de la última frase"></ol>
+          <section class="spelling" aria-labelledby="spelling-title">
+            <h4 id="spelling-title">Deletreo de la frase</h4>
+            <p class="form-hint">La mano muestra dibujos experimentales de cada letra. Estas posiciones aún necesitan validación en LSEC.</p>
+            <p id="spelling-current" class="spelling-current">Esperando una frase</p>
+            <p id="spelling-sequence" class="spelling-sequence"></p>
+            <a href="https://repositorio.espe.edu.ec/server/api/core/bitstreams/6aa1b2b2-6d76-4781-949e-009db5a6576f/content#page=37" target="_blank" rel="noopener noreferrer">Consultar el alfabeto de referencia</a>
+          </section>
+          <p id="sign-expression" class="form-hint"></p>
+          <p id="sign-meta" class="form-hint"></p>
         </section>
 
         <section class="side-panel" aria-labelledby="participants-title">
@@ -128,6 +131,7 @@ const { role } = Astro.props;
       <button type="button" class="btn btn-secondary" data-room-action="subtitles" aria-pressed="true"><span aria-hidden="true">💬</span> Subtítulos <kbd>Alt+Shift+S</kbd></button>
       <button type="button" class="btn btn-secondary" data-room-action="transcript" aria-pressed="false"><span aria-hidden="true">📝</span> Transcripción <kbd>Alt+Shift+T</kbd></button>
       <button type="button" class="btn btn-accent" data-room-action="raiseHand"><span aria-hidden="true">✋</span> Pedir la palabra <kbd>Alt+Shift+P</kbd></button>
+      <button type="button" class="btn btn-accent" id="btn-sign-turn" aria-pressed="false"><span aria-hidden="true">🤟</span> Responder en señas</button>
       <button type="button" class="btn btn-secondary" id="btn-reader" aria-pressed="false"><span aria-hidden="true">🔊</span> Leer en voz alta lo que se dice</button>
       {role === 'profesional' && <button type="button" class="btn btn-secondary" id="btn-demo-script"><span aria-hidden="true">▶️</span> Guion de ejemplo</button>}
     </div>
@@ -177,16 +181,41 @@ const { role } = Astro.props;
   .mic-meter span { display: block; height: 100%; width: 0; background: var(--success-border); transition: width 0.1s linear; }
   .room-head { justify-content: space-between; margin-bottom: 0.75rem; }
   .room-head h2 { margin: 0; }
-  .room-layout { display: grid; gap: 1rem; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); }
-  @media (max-width: 900px) { .room-layout { grid-template-columns: 1fr; } }
+  .room-layout {
+    display: grid;
+    gap: 0.75rem 1rem;
+    grid-template-columns: minmax(0, 1fr) minmax(400px, 520px);
+    grid-template-areas: "stage signs" "stage side";
+    align-items: start;
+  }
+  .stage { grid-area: stage; }
+  .signs-panel { grid-area: signs; }
+  .side { grid-area: side; }
+  @media (max-width: 900px) {
+    .room-layout { grid-template-columns: 1fr; grid-template-areas: "stage" "signs" "side"; }
+    .signs-panel { display: flex; flex-direction: column; gap: 0.65rem; }
+    .signs-header, .signs-lead { display: contents; }
+    #signs-title { order: 1; margin-bottom: 0; }
+    .sign-content { order: 2; }
+    .sign-playback-controls { order: 3; width: 100%; }
+    .signs-lead .form-hint { order: 4; margin: 0; }
+  }
   .stage { display: grid; gap: 0.5rem; }
   .tiles { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
   .tile { position: relative; background: var(--room-tile-bg); color: var(--room-tile-text); border-radius: var(--radius); min-height: 170px; display: grid; place-items: center; overflow: hidden; border: 3px solid var(--border-subtle); }
+  @media (min-width: 901px) {
+    .tile { min-height: 440px; }
+    .tile.signing { min-height: 560px; }
+    html[data-pin-interpreter='true'] .tile.interpreter-tile,
+    .tile.interpreter-tile.pinned { min-height: 520px; }
+  }
   .tile video { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
   .tile .tile-avatar { font-size: 2.6rem; }
   .tile .tile-label { position: absolute; left: 0.5rem; bottom: 0.5rem; background: var(--room-tile-label-bg); color: var(--room-tile-text); border: 1px solid var(--border-subtle); padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 700; font-size: 0.9rem; }
   .tile.speaking { border-color: var(--room-speaking-border); }
   .tile.has-turn { border-color: var(--room-turn-border); }
+  .tile.signing { order: -2; grid-column: 1 / -1; min-height: 340px; border-width: 6px; border-color: var(--room-turn-border); }
+  .signing-banner { background: var(--room-sub-bg); color: var(--room-sub-text); border: 3px solid var(--room-turn-border); border-radius: var(--radius); padding: 0.8rem 1rem; font-size: 1.3rem; font-weight: 700; }
   .tile.audio-only video { display: none; }
   /* Ventana del intérprete fija y grande (F3 · WCAG 1.2.6): ocupa la fila completa, sin tapar otros elementos (2.4.11) */
   html[data-pin-interpreter='true'] .tile.interpreter-tile,
@@ -196,14 +225,13 @@ const { role } = Astro.props;
   .side { display: grid; gap: 0.75rem; align-content: start; }
   .side-panel { background: var(--surface); border: 2px solid var(--border-subtle); border-radius: var(--radius); padding: 0.75rem; }
   .side-panel h3 { font-size: 1rem; margin-bottom: 0.4rem; }
-  .signs-panel { border-color: var(--primary); }
+  .signs-panel, .signs-glosses { border-color: var(--primary); }
   .signs-header { justify-content: space-between; align-items: start; gap: .65rem; }
-  .signs-header > div:first-child { flex: 1 1 16rem; }
+  .signs-header > div:first-child { flex: 1 1 12rem; }
   .signs-header .form-hint { margin: 0.25rem 0 0.6rem; }
   .sign-playback-controls { align-items: center; }
-  .sign-speed-select { width: auto; min-width: 11rem; }
-  .sign-content { display: grid; grid-template-columns: minmax(170px, 230px) minmax(0, 1fr); gap: 1rem; align-items: start; }
-  @media (max-width: 540px) { .sign-content { grid-template-columns: 1fr; } }
+  .sign-speed-select { width: 100%; min-width: 0; }
+  .sign-content { display: block; }
   .sign-source { font-weight: 600; margin: 0.25rem 0 0.6rem; }
   .sign-current { font-size: 1.9rem; font-weight: 800; text-align: center; padding: 0.75rem; border-radius: var(--radius); background: var(--surface-alt); min-height: 4rem; }
   .sign-strip { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0; margin: 0.5rem 0 0; }
@@ -364,12 +392,15 @@ const { role } = Astro.props;
     let signsOn = Boolean(patient?.supports.includes('interpreter'));
     const turnQueue: string[] = [];
     let currentTurn = '';
+    // Turno de señas: quién responde en lengua de señas y si este dispositivo pausó su dictado por ello
+    let signingBy = '';
+    let dictationPausedForSigns = false;
 
     function renderTiles() {
       $('tiles').innerHTML = participants
         .map((p) => {
           const isInterp = p.key === 'interprete';
-          return `<div class="tile ${isInterp ? 'interpreter-tile' : ''} ${currentTurn === p.name ? 'has-turn' : ''}" data-tile="${p.key}">
+          return `<div class="tile ${isInterp ? 'interpreter-tile' : ''} ${currentTurn === p.name ? 'has-turn' : ''} ${signingBy === p.name ? 'signing' : ''}" data-tile="${p.key}">
             ${p.key === role && stream && camOn ? '<video autoplay muted playsinline></video>' : p.key !== role && remoteStreams.has(p.key) ? '<video autoplay playsinline></video>' : ''}
             <span class="tile-avatar" aria-hidden="true">${p.status === 'conectado' ? p.avatar : '⏳'}</span>
             <span class="tile-label">${esc(p.name)}${p.key === role ? ' (tú)' : ''}</span>
@@ -420,6 +451,7 @@ const { role } = Astro.props;
       $('subtitle-bar').classList.toggle('off', !subtitlesOn);
       $('transcript-panel').classList.toggle('off', !transcriptOn);
       $('signs-panel').hidden = !signsOn;
+      $('signs-glosses').hidden = !signsOn;
       const pressed: Record<string, boolean> = { subtitles: subtitlesOn, transcript: transcriptOn, signs: signsOn, interpreter: st.pinInterpreter, mic: micOn, camera: camOn };
       document.querySelectorAll<HTMLButtonElement>('[data-room-action]').forEach((b) => {
         const a = b.dataset.roomAction!;
@@ -701,8 +733,16 @@ const { role } = Astro.props;
           if (i >= 0) turnQueue.splice(i, 1);
           if (ev.quien === me.name) triggerVisualAlert('Tienes el turno de palabra.');
         }
+        if (ev.accion === 'senas') {
+          currentTurn = ev.quien;
+          const i = turnQueue.indexOf(ev.quien);
+          if (i >= 0) turnQueue.splice(i, 1);
+          startSigning(ev.quien);
+        }
         if (ev.accion === 'ceder' && currentTurn === ev.quien) currentTurn = '';
-        announce(ev.accion === 'pedir' ? `${ev.quien} pide la palabra.` : ev.accion === 'conceder' ? `Turno de palabra para ${ev.quien}.` : `${ev.quien} cedió la palabra.`);
+        if (ev.accion === 'ceder' && signingBy === ev.quien) stopSigning();
+        if (ev.accion === 'senas') announce(`${ev.quien} va a responder en lengua de señas. Mira su video.`, 'assertive');
+        else announce(ev.accion === 'pedir' ? `${ev.quien} pide la palabra.` : ev.accion === 'conceder' ? `Turno de palabra para ${ev.quien}.` : `${ev.quien} cedió la palabra.`);
         renderTurn();
         renderProfessionalTurnControls();
       }
@@ -738,6 +778,50 @@ const { role } = Astro.props;
         b.addEventListener('click', () => connection?.send({ tipo: 'turno', quien: name, accion: 'conceder' }));
         box!.appendChild(b);
       });
+    }
+
+    // Turno de señas: la sala deja de dictar para que la persona responda en lengua de señas.
+    // El intérprete sigue dictando, porque es quien pasa a voz lo que se seña.
+    function startSigning(name: string) {
+      signingBy = name;
+      const mine = name === me.name;
+      const banner = $('signing-banner');
+      banner.hidden = false;
+      banner.innerHTML = mine
+        ? '<span aria-hidden="true">🤟</span> Estás respondiendo en lengua de señas. El dictado de la sala está en pausa. Pulsa «Terminé de señar» al acabar.'
+        : `<span aria-hidden="true">🤟</span> ${esc(name)} está respondiendo en lengua de señas: mira su video.`;
+      if (role !== 'interprete') {
+        if (rec) { dictationPausedForSigns = true; stopDictation(); }
+        dictBtn.disabled = true;
+        $('dictate-hint').textContent = mine
+          ? 'Dictado en pausa mientras respondes en señas.'
+          : `Dictado en pausa: ${name} está respondiendo en lengua de señas.`;
+      }
+      if (!mine) triggerVisualAlert(`${name} responde en lengua de señas`);
+      renderSignTurnButton();
+      renderTiles();
+    }
+
+    function stopSigning() {
+      const who = signingBy;
+      signingBy = '';
+      $('signing-banner').hidden = true;
+      if (role !== 'interprete') {
+        dictBtn.disabled = !SRClass;
+        $('dictate-hint').textContent = SRClass ? DICTATE_HINT : 'Tu navegador no permite dictado por voz; escribe la frase y pulsa Enviar.';
+        if (dictationPausedForSigns) { dictationPausedForSigns = false; startDictation(); }
+      }
+      if (who) announce(`${who} terminó de responder en señas.`);
+      renderSignTurnButton();
+      renderTiles();
+    }
+
+    function renderSignTurnButton() {
+      const btn = $<HTMLButtonElement>('btn-sign-turn');
+      const mine = signingBy === me.name;
+      btn.setAttribute('aria-pressed', String(mine));
+      btn.disabled = !!signingBy && !mine;
+      btn.innerHTML = mine ? '<span aria-hidden="true">✅</span> Terminé de señar' : '<span aria-hidden="true">🤟</span> Responder en señas';
     }
 
     function say(text: string) {
@@ -821,6 +905,11 @@ const { role } = Astro.props;
     document.querySelectorAll<HTMLButtonElement>('[data-room-action]').forEach((b) => b.addEventListener('click', () => runAction(b.dataset.roomAction!)));
     $('btn-reader').addEventListener('click', () => { readerOn = !readerOn; syncToggles(); if (readerOn) speakText('Lectura en voz alta activada.'); });
     $('btn-retry-video').addEventListener('click', () => videoCall?.restart());
+    $('btn-sign-turn').addEventListener('click', () => {
+      if (!connection) return;
+      if (signingBy === me.name) connection.send({ tipo: 'turno', quien: me.name, accion: 'ceder' });
+      else if (!signingBy) connection.send({ tipo: 'turno', quien: me.name, accion: 'senas' });
+    });
     $('btn-enable-sound').addEventListener('click', () => {
       document.querySelectorAll<HTMLVideoElement>('.tile video:not([muted])').forEach((video) => { void video.play(); });
       $('btn-enable-sound').hidden = true;
@@ -840,33 +929,39 @@ const { role } = Astro.props;
     const dictBtn = $<HTMLButtonElement>('btn-dictate');
     let rec: SR | null = null;
     function stopDictation() { rec?.stop(); }
+    const DICTATE_HINT = $('dictate-hint').textContent ?? '';
     if (!SRClass) {
       dictBtn.disabled = true;
       $('dictate-hint').textContent = 'Tu navegador no permite dictado por voz; escribe la frase y pulsa Enviar.';
     } else {
       dictBtn.addEventListener('click', () => {
-        if (rec) { rec.stop(); return; }
-        if (!micOn) { announce('Activa el micrófono antes de dictar.', 'assertive'); return; }
-        rec = new SRClass();
-        rec.lang = 'es-EC';
-        rec.continuous = true;
-        rec.interimResults = true;
-        rec.onresult = (ev) => {
-          if (!micOn) return;
-          let partial = '';
-          for (let i = ev.resultIndex; i < ev.results.length; i++) {
-            if (ev.results[i].isFinal) say(ev.results[i][0].transcript);
-            else partial += ev.results[i][0].transcript;
-          }
-          if (partial.trim()) connection?.send({ tipo: 'parcial', hablante: me.name, texto: partial.trim() });
-        };
-        rec.onerror = (ev) => { $('dictate-hint').textContent = `No se pudo reconocer la voz (${ev.error}). Comprueba el permiso del micrófono y vuelve a intentarlo.`; };
-        rec.onend = () => { connection?.send({ tipo: 'parcial', hablante: me.name, texto: '' }); rec = null; dictBtn.setAttribute('aria-pressed', 'false'); dictBtn.innerHTML = '<span aria-hidden="true">🎙️</span> Dictar'; };
-        rec.start();
-        dictBtn.setAttribute('aria-pressed', 'true');
-        dictBtn.innerHTML = '<span aria-hidden="true">⏹</span> Detener dictado';
-        announce('Dictado activo: lo que digas se envía como subtítulo.');
+        if (rec) { dictationPausedForSigns = false; rec.stop(); return; }
+        startDictation();
       });
+    }
+
+    function startDictation() {
+      if (!SRClass || rec) return;
+      if (!micOn) { announce('Activa el micrófono antes de dictar.', 'assertive'); return; }
+      rec = new SRClass();
+      rec.lang = 'es-EC';
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.onresult = (ev) => {
+        if (!micOn) return;
+        let partial = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          if (ev.results[i].isFinal) say(ev.results[i][0].transcript);
+          else partial += ev.results[i][0].transcript;
+        }
+        if (partial.trim()) connection?.send({ tipo: 'parcial', hablante: me.name, texto: partial.trim() });
+      };
+      rec.onerror = (ev) => { $('dictate-hint').textContent = `No se pudo reconocer la voz (${ev.error}). Comprueba el permiso del micrófono y vuelve a intentarlo.`; };
+      rec.onend = () => { connection?.send({ tipo: 'parcial', hablante: me.name, texto: '' }); rec = null; dictBtn.setAttribute('aria-pressed', 'false'); dictBtn.innerHTML = '<span aria-hidden="true">🎙️</span> Dictar'; };
+      rec.start();
+      dictBtn.setAttribute('aria-pressed', 'true');
+      dictBtn.innerHTML = '<span aria-hidden="true">⏹</span> Detener dictado';
+      announce('Dictado activo: lo que digas se envía como subtítulo.');
     }
 
     // Guion de ejemplo para la presentación (solo profesional)

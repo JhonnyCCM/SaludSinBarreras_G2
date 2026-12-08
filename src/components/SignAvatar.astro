@@ -51,7 +51,8 @@
   .sign-avatar-card { background: #f4fbfc; border: 1px solid #b7d8de; border-radius: 14px; padding: .8rem; color: #173c4c; }
   .sign-avatar-heading { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: .95rem; }
   .sign-avatar-heading span { border-radius: 999px; background: #d5edf1; color: #164f5e; padding: .2rem .55rem; font-size: .75rem; font-weight: 700; white-space: nowrap; }
-  .sign-avatar-art { display: block; width: min(100%, 255px); max-height: 270px; margin: .65rem auto; border-radius: 12px; }
+  .sign-avatar-art { display: block; width: 100%; height: auto; margin: .35rem auto .65rem; border-radius: 12px; }
+  @media (max-width: 900px) { .sign-avatar-art { width: min(100%, 420px); } }
   .hand-preview { display: grid; grid-template-columns: 1fr minmax(75px, 95px); align-items: center; gap: .4rem; border: 1px solid #b7d8de; border-radius: 10px; background: #fff; padding: .5rem; font-size: .82rem; }
   .hand-preview p { margin: .3rem 0 0; }
   .avatar-letter-hand { width: 100%; max-height: 100px; }
